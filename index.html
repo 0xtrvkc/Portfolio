@@ -2021,6 +2021,15 @@
     .combo-cameo { position: fixed; z-index: 125; left: 0; top: 0; width: clamp(130px,21vw,290px); aspect-ratio: 1; pointer-events: none; background-size: 400% 400%; background-repeat: no-repeat; image-rendering: pixelated; filter: drop-shadow(0 0 16px #fff) drop-shadow(0 0 36px #ff3ec8); transform: translate(-50%,-50%) scale(.2) rotate(-15deg); opacity: 0; }
     .combo-cameo.fx-visible { animation: cameo-pop .88s cubic-bezier(.18,.9,.22,1) both; }
     @keyframes cameo-pop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.2) rotate(-15deg); } 18%,65% { opacity: 1; transform: translate(-50%,-50%) scale(var(--cameo-scale,1.2)) rotate(8deg); } 82% { opacity: 1; transform: translate(-50%,-50%) scale(calc(var(--cameo-scale,1.2) * .84)) rotate(-8deg); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(.15) rotate(20deg); } }
+    .combo-pop { position: fixed; z-index: 140; left: 0; top: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; line-height: .9; font-family: var(--display); font-weight: 800; letter-spacing: -.03em; color: var(--pop-color,var(--magenta)); text-shadow: 2px 2px 0 #05060a,-2px -2px 0 #05060a,3px 0 var(--cyan),-3px 0 var(--magenta),0 0 24px var(--pop-color,var(--magenta)); animation: combo-pop-rise 1.1s cubic-bezier(.2,.8,.2,1) forwards; will-change: transform,opacity; }
+    .combo-pop-num { font-size: var(--pop-size,48px); -webkit-text-stroke: 4px #05060a; paint-order: stroke fill; }
+    .combo-pop-gain { margin-top: 6px; padding: 2px 8px; border-radius: 20px; background: #05060a; font-family: var(--mono); font-weight: 700; font-size: 16px; letter-spacing: .04em; color: #fff; text-shadow: 0 0 8px #05060a,0 0 12px var(--pop-color,var(--magenta)); }
+    @keyframes combo-pop-rise {
+      0% { opacity: 0; transform: translate(-50%,-50%) scale(.35) rotate(var(--pop-tilt,0deg)); }
+      14% { opacity: 1; transform: translate(-50%,-50%) scale(1.3) rotate(var(--pop-tilt,0deg)); }
+      30% { opacity: 1; transform: translate(-50%,-55%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%,calc(-50% - 90px)) scale(.9) rotate(0deg); }
+    }
     .chaos-hud { transform: scale(var(--combo-scale,1)); transform-origin: right bottom; transition: transform .18s ease-out,box-shadow .18s; }
     .fx-combo-party .chaos-hud { box-shadow: 0 0 45px #ff3ec888,0 0 65px #33e6ff55; border-color: var(--magenta); }
     .chaos-meter { height: 4px; background: #202a39; margin: 8px 0; overflow: hidden; }
@@ -2125,14 +2134,14 @@
     <div class="chaos-meter"><span class="chaos-meter-fill" id="chaosMeter"></span></div>
     <div id="chaosStatus">HOVER · SCROLL · TAP THE VOID</div>
   </div>
-  <div class="combo-party" id="comboParty" hidden role="dialog" aria-modal="true" aria-label="99 combo Chihuahua dance" tabindex="-1">
+  <div class="combo-party" id="comboParty" hidden role="dialog" aria-modal="true" aria-label="100 combo Chihuahua dance" tabindex="-1">
     <canvas class="party-canvas" id="partyCanvas" aria-hidden="true"></canvas>
     <div class="party-ball" aria-hidden="true"></div>
     <div class="party-ball secondary" aria-hidden="true"></div><div class="party-ball tertiary" aria-hidden="true"></div>
     <span class="party-hat left" aria-hidden="true">🎉</span><span class="party-hat right" aria-hidden="true">🥳</span>
     <div class="party-orbit" aria-hidden="true"><div class="party-dog"></div><div class="party-dog"></div><div class="party-dog"></div><div class="party-dog"></div></div>
     <div class="party-title" id="partyTitle">OH MY GOSH!</div>
-    <div class="party-caption">×99 COMBO · CHIHUAHUA PARTY!</div>
+    <div class="party-caption">×100 COMBO · CHIHUAHUA PARTY!</div>
   </div>
   <div class="aurora" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
   <div class="scan-overlay" aria-hidden="true"></div>
@@ -2596,7 +2605,7 @@
       const entryAnimations = new Map();
       const animations = new Set();
       let width = 1, height = 1, dpr = 1, raf = 0, lastPaint = 0;
-      let quality = 1, slowFrames = 0, heat = 8, combo = 0, lastClick = -Infinity;
+      let quality = 1, slowFrames = 0, heat = 8, combo = 0, comboTaps = 0, lastClick = -Infinity;
       let superUntil = 0, lastSuper = -Infinity, nextIdle = 0, lastHover = 0, lastTrail = 0;
       let lastHud = 0, lastScrollWord = 0, scrollSpeed = 0, lastScroll = window.scrollY;
       let hover = null, hoverRect = null, pendingTilt = false, pointerActive = false;
@@ -2613,6 +2622,40 @@
       const pick = list => list[Math.floor(Math.random() * list.length)];
       const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
       const paintFrame = (el,frame) => { el.style.backgroundPosition = (frame%4*100/3)+'% '+(Math.floor(frame/4)*100/3)+'%'; };
+      // Combo pacing: each tap in a streak adds more than the last.
+      // Taps 1-5 add +1, 6-10 add +2, 11-15 add +3 ... so a steady ~5 taps/s
+      // reaches the x100 party on the 30th tap, about six seconds in.
+      const COMBO_MAX = 100, COMBO_TAPS_PER_STEP = 5;
+      const comboGain = taps => 1 + Math.floor((taps-1)/COMBO_TAPS_PER_STEP);
+      const comboPops = [];
+      function comboPop(x,y,gain) {
+        if (!enabled()) return;
+        while (comboPops.length >= (coarse ? 5 : 8)) { const old = comboPops.shift(); old.remove(); }
+        const intensity = Math.min(combo/COMBO_MAX,1);
+        const colors = ['#ff3ec8','#33e6ff','#ffb43d','#c6ff3d','#b18cff'];
+        const el = document.createElement('div');
+        el.className = 'combo-pop';
+        el.setAttribute('aria-hidden','true');
+        const num = document.createElement('span');
+        num.className = 'combo-pop-num';
+        num.textContent = '×'+combo;
+        el.appendChild(num);
+        if (gain > 1) {
+          const plus = document.createElement('span');
+          plus.className = 'combo-pop-gain';
+          plus.textContent = '+'+gain;
+          el.appendChild(plus);
+        }
+        el.style.left = clamp(x,60,width-60)+'px';
+        el.style.top = clamp(y,70,height-50)+'px';
+        el.style.setProperty('--pop-size',Math.round((coarse ? 42 : 52)+intensity*(coarse ? 46 : 78))+'px');
+        el.style.setProperty('--pop-color',colors[Math.min(4,Math.floor(combo/20))]);
+        el.style.setProperty('--pop-tilt',random(-12,12).toFixed(1)+'deg');
+        body.appendChild(el);
+        comboPops.push(el);
+        setTimeout(() => { el.remove(); const i = comboPops.indexOf(el); if (i >= 0) comboPops.splice(i,1); },1150);
+      }
+      function clearComboPops() { comboPops.splice(0).forEach(el => el.remove()); }
       function setComboLabel() {
         comboDigits.textContent = combo ? combo>1 ? '×'+combo : '+1' : '';
         comboSuffix.textContent = combo ? combo>1 ? ' COMBO' : ' VIBE' : '';
@@ -2688,7 +2731,7 @@
         body.style.overflow = partyOverflow;
         if (partyFocus && partyFocus.isConnected) partyFocus.focus({preventScroll:true});
         partyFocus = null;
-        combo = 0; setComboLabel(); updateComboStyle();
+        combo = 0; comboTaps = 0; setComboLabel(); updateComboStyle();
       }
       function hideCameo() {
         clearTimeout(cameoTimer); clearInterval(cameoFrameTimer);
@@ -2706,13 +2749,13 @@
         cameo.style.left = clamp(bar.left+bar.width/2,size*.55,width-size*.55)+'px';
         cameo.style.top = Math.max(size*.55,bar.top-size*.54-10)+'px';
         cameo.style.backgroundImage = 'url("'+danceUrl(pick(DANCES))+'")';
-        let frame = (combo/10-1)%16;
+        let frame = Math.max(0,Math.floor(combo/10)-1)%16;
         paintFrame(cameo,frame); void cameo.offsetWidth; cameo.classList.add('fx-visible');
         cameoFrameTimer = setInterval(() => { frame = (frame+1)%16; paintFrame(cameo,frame); },100);
         cameoTimer = setTimeout(hideCameo,900);
       }
       function updateComboStyle() {
-        const intensity = Math.min(combo/99,1);
+        const intensity = Math.min(combo/COMBO_MAX,1);
         const exponential = Math.pow(intensity,2.15);
         const colors = ['#ff3ec8','#33e6ff','#ffb43d','#c6ff3d','#b18cff'];
         comboEl.style.setProperty('--combo-color',colors[Math.min(4,Math.floor(combo/20))]);
@@ -2748,7 +2791,7 @@
         for (let i=0;i<(coarse ? 105 : 195);i++) partyFx.ribbons.push({x:random(0,width),offset:random(0,height+100),speed:random(220,620),drift:random(18,95),phase:random(0,6.28),spin:random(-8,8),size:random(4,10),color:pick(COLORS)});
         for (let i=0;i<(coarse ? 7 : 13);i++) partyFx.lasers.push({start:random(0,6.28),range:random(.8,3.2),speed:random(.7,1.8),phase:random(0,6.28),color:pick(COLORS),thick:random(7,22)});
         for (let i=0;i<(coarse ? 18 : 36);i++) partyFx.props.push({text:pick(['🎉','🥳','🎊','🪩','🎈','✨','⭐','💥']),x:random(0,width),y:random(0,height),ax:random(25,95),ay:random(25,90),speed:random(1.8,5),phase:random(0,6.28),size:random(coarse?24:32,coarse?60:90),spin:random(-5,5)});
-        for (let i=0;i<(coarse ? 7 : 14);i++) partyFx.stickers.push({text:pick(['×99!','WHAT?!','CHAOS!','OH MY GOSH!','UNREAL!','TOO MUCH!']),x:random(width*.08,width*.92),y:random(height*.08,height*.92),speed:random(2,5),phase:random(0,6.28),size:random(coarse?14:18,coarse?24:38),color:pick(COLORS)});
+        for (let i=0;i<(coarse ? 7 : 14);i++) partyFx.stickers.push({text:pick(['×100!','WHAT?!','CHAOS!','OH MY GOSH!','UNREAL!','TOO MUCH!']),x:random(width*.08,width*.92),y:random(height*.08,height*.92),speed:random(2,5),phase:random(0,6.28),size:random(coarse?14:18,coarse?24:38),color:pick(COLORS)});
       }
       function renderPartyCanvas(now) {
         if (!partyActive) { partyCanvasRaf = 0; return; }
@@ -2803,7 +2846,7 @@
       }
       function partyReaction() {
         const pop = partyDecoration('party-pop');
-        pop.textContent = pick(['WHAT IS HAPPENING?!','×99!','OH MY GOSH!','CHAOS!','UNREAL!']);
+        pop.textContent = pick(['WHAT IS HAPPENING?!','×100!','OH MY GOSH!','CHAOS!','UNREAL!']);
         pop.style.left = random(15,85)+'%'; pop.style.top = random(23,78)+'%';
         pop.style.setProperty('--pop-color',pick(COLORS));
         setTimeout(() => pop.remove(),820);
@@ -2846,7 +2889,7 @@
       function shout(text,x,y,big) {
         if (!enabled()) return;
         if (words.length >= (coarse ? 4 : 7)) words.shift();
-        words.push({text,x,y,age:0,total:big ? 1.4 : .95,size:big ? Math.min(width*.10,72)*(1+Math.min(combo,98)/60) : random(19,28),
+        words.push({text,x,y,age:0,total:big ? 1.4 : .95,size:big ? Math.min(width*.10,72)*(1+Math.min(combo,99)/60) : random(19,28),
           angle:random(-.16,.16),color:pick(COLORS)});
       }
       function shake() {
@@ -3046,9 +3089,9 @@
         if (elapsed>34 && elapsed<200) slowFrames++; else slowFrames = Math.max(0,slowFrames-1);
         if (slowFrames>35) { quality = Math.max(.45,quality-.15); slowFrames = 0; }
         heat = Math.max(8,heat-dt*4); scrollSpeed *= Math.pow(.90,dt*60);
-        if (combo && now-lastClick>1600) { combo = 0; setComboLabel(); updateComboStyle(); }
+        if (combo && now-lastClick>1600) { combo = 0; comboTaps = 0; setComboLabel(); updateComboStyle(); }
         body.classList.toggle('fx-combo-party',combo>=20);
-        root.style.setProperty('--combo-scale',(1+.85*Math.pow(Math.min(combo,98)/98,2.15)).toFixed(3));
+        root.style.setProperty('--combo-scale',(1+.85*Math.pow(Math.min(combo,99)/99,2.15)).toFixed(3));
         if (superUntil && now>superUntil) { superUntil = 0; body.classList.remove('fx-overdrive'); }
         if (partyActive) { start(); return; }
         if (heat>=84 && now-lastSuper>7000) { overload(width/2,height*.36,false); heat = 50; }
@@ -3083,7 +3126,7 @@
       function start() { if (!raf && enabled()) raf = requestAnimationFrame(render); }
       function stop() {
         endParty();
-        hideCameo(); clearTimeout(milestoneTimer); comboEl.closest('.chaos-hud').classList.remove('fx-milestone-glitch');
+        hideCameo(); clearComboPops(); clearTimeout(milestoneTimer); comboEl.closest('.chaos-hud').classList.remove('fx-milestone-glitch');
         cancelAnimationFrame(raf); raf = 0; lastPaint = 0;
         particles.length = 0; rings.length = 0; words.length = 0;
         if (ctx) ctx.clearRect(0,0,width,height);
@@ -3188,19 +3231,23 @@
         const target = e.target.closest('a,button,input,select,textarea,summary,[role="button"]');
         let x = e.clientX, y = e.clientY;
         if (!e.detail && target) { const r = target.getBoundingClientRect(); x = r.left+r.width/2; y = r.top+r.height/2; }
-        combo = now-lastClick<950 ? Math.min(99,combo+1) : 1; lastClick = now;
+        const prevCombo = now-lastClick<950 ? combo : 0;
+        comboTaps = prevCombo ? comboTaps+1 : 1;
+        const gain = comboGain(comboTaps);
+        combo = Math.min(COMBO_MAX,prevCombo+gain); lastClick = now;
         heat = Math.min(100,heat+(target ? 8 : 16));
         setComboLabel();
         updateComboStyle();
-        if (combo === 99) { e.preventDefault(); e.stopImmediatePropagation(); startParty(); return; }
-        if (combo >= 10 && combo < 99 && combo % 10 === 0) { milestoneGlitch(); showCameo(); spawn(x,y,coarse ? 65 : 120,1.5,'confetti'); ring(x,y,1.1); }
+        comboPop(x,y,gain);
+        if (combo >= COMBO_MAX) { e.preventDefault(); e.stopImmediatePropagation(); startParty(); return; }
+        if (combo >= 10 && Math.floor(combo/10) > Math.floor(prevCombo/10)) { milestoneGlitch(); showCameo(); spawn(x,y,coarse ? 65 : 120,1.5,'confetti'); ring(x,y,1.1); }
         if (target && target.matches('.profile-emoji')) return;
         if (!target) {
-          const exponential = Math.pow(Math.min(combo,98)/98,2.15);
+          const exponential = Math.pow(Math.min(combo,99)/99,2.15);
           const power = 1.15 + exponential*4.8;
           spawn(x,y,(coarse ? 65 : 105)+Math.round(exponential*(coarse ? 190 : 420)),power,explosionIndex%2 ? 'confetti' : 'spiral');
           ring(x,y,power); ring(x,y,power*.55); shake();
-          shout(combo>2 ? '×'+combo+' '+WORDS[explosionIndex%WORDS.length] : WORDS[explosionIndex%WORDS.length],x,y-28,true);
+          shout(WORDS[explosionIndex%WORDS.length],x,y-80,true);
           explosionIndex++;
           if (combo>=10) spawn(random(0,width),-20,coarse ? 18 : 35,1+exponential*2.5,'confetti');
           if (combo%5 === 0) overload(x,y,false);
