@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>trvkc — Portfolio</title>
+  <meta name="description" content="trvkc — independent developer building browser-based BTC, gold and options research tools, calculators and utilities." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="trvkc — Portfolio" />
+  <meta property="og:description" content="Browser-based research tools, trading/quant experiments, utilities and creative work." />
+  <meta property="og:url" content="https://0xtrvkc.github.io/Portfolio/" />
+  <meta property="og:image" content="https://0xtrvkc.github.io/Portfolio/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
 
 <!-- iOS home screen icon. -->
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -39,7 +46,7 @@
       --ivory-dark:  #EAE5D8;
       --ink:         #1A1814;
       --ink-mid:     #3D3A34;
-      --ink-dim:     #7A7060;
+      --ink-dim:     #645B4C;
       --rule:        #C8BFA8;
       --accent:      #2C2C2C;
       --mono:        'Courier Prime', 'Courier New', monospace;
@@ -66,6 +73,21 @@
       outline: 2px solid var(--ink);
       outline-offset: 2px;
     }
+
+    /* Screen-reader-only helper text (e.g. "opens in a new tab"). */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* Keyboard users can jump straight past the top bar to the work. */
+    .skip-link {
+      position: absolute; left: 12px; top: -60px; z-index: 1000;
+      background: var(--ivory); color: var(--ink);
+      border: 2px solid var(--ink); padding: 8px 14px;
+      font: 700 0.8rem var(--mono); letter-spacing: 0.06em;
+    }
+    .skip-link:focus { top: 8px; }
 
     /* ── SCANLINE overlay — barely visible, very low-level ── */
     body::before {
@@ -112,8 +134,8 @@
     }
     .term-path {
       font-family: var(--mono);
-      font-size: 0.68rem;
-      color: #8A8070;
+      font-size: 0.75rem;
+      color: #A89E8C;
       letter-spacing: 0.1em;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -126,13 +148,14 @@
     ════════════════════════════════════════════════ */
     .mode-btn {
       font-family: var(--mono);
-      font-size: 0.62rem;
+      font-size: 0.68rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       background: transparent;
       color: var(--ivory);
       border: 1px solid #5A5040;
       padding: 5px 14px;
+      min-height: 30px;
       cursor: pointer;
       position: relative;
       white-space: nowrap;
@@ -178,6 +201,17 @@
     }
 
     .mode-btn:disabled { cursor: wait; }
+    .mode-btn:hover:not(:disabled) { border-color: var(--ivory); }
+    .mode-btn:focus-visible { outline-color: var(--ivory); }
+
+    /* Skip hint shown during the transition. */
+    .toggle-skip {
+      position: absolute; z-index: 20; right: 18px; bottom: 18px;
+      background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.6);
+      padding: 8px 14px; min-height: 36px; cursor: pointer;
+      font: 700 0.75rem 'Courier New', monospace; letter-spacing: .08em;
+    }
+    .toggle-skip:hover, .toggle-skip:focus-visible { background: #fff; color: #071d92; outline: none; }
 
     /* A blue-screen TTY, followed by a compact Fun Mode color break. */
     .toggle-intro[hidden] { display: none; }
@@ -301,10 +335,10 @@
 
     .tagline {
       font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--ink-dim);
-      letter-spacing: 0.05em;
-      line-height: 1.75;
+      font-size: 0.85rem;
+      color: var(--ink-mid);
+      letter-spacing: 0.02em;
+      line-height: 1.7;
       border-left: 2px solid var(--rule);
       padding: 2px 0 2px 12px;
       margin-bottom: 16px;
@@ -312,17 +346,26 @@
 
     .contact-line {
       font-family: var(--mono);
-      font-size: 0.63rem;
-      color: var(--ink-dim);
-      letter-spacing: 0.08em;
+      font-size: 0.78rem;
+      color: var(--ink-mid);
+      letter-spacing: 0.04em;
       padding-top: 12px;
       border-top: 1px solid var(--rule);
+      display: flex; flex-direction: column; gap: 4px;
     }
-    .contact-line::before { content: '→ '; color: var(--ink-mid); }
+    .contact-line a {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 28px;
+      text-decoration: underline; text-decoration-color: var(--rule);
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+    }
+    .contact-line a::before { content: '→'; text-decoration: none; color: var(--ink-dim); }
+    .contact-line a:hover { color: var(--ink); text-decoration-color: var(--ink); }
 
     .hero-meta {
       margin-top: 28px;
-      font-size: 0.58rem;
+      font-size: 0.7rem;
       letter-spacing: 0.1em;
       color: var(--ink-dim);
       line-height: 2;
@@ -338,8 +381,9 @@
     /* ── SECTION LABELS ── */
     .section-label {
       font-family: var(--mono);
-      font-size: 0.58rem;
-      letter-spacing: 0.2em;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
       color: var(--ink-dim);
       text-transform: uppercase;
       margin: 0 0 4px;
@@ -357,7 +401,7 @@
 
     .card {
       display: grid;
-      grid-template-columns: 34px 1fr 190px 18px;
+      grid-template-columns: 34px 1fr 240px 18px;
       grid-template-areas: "idx main tag arrow";
       align-items: start;
       column-gap: 18px;
@@ -368,11 +412,12 @@
       transition: background 0.15s linear, padding-left 0.15s linear, border-color 0.15s linear;
     }
     .card:first-child { border-top: 1px solid var(--rule); }
-    .card:hover { background: var(--ivory-dark); padding-left: 14px; }
+    .card:hover, .card:focus-visible { background: var(--ivory-dark); padding-left: 14px; }
+    .card:focus-visible { outline-offset: -2px; }
 
     .card-idx {
       grid-area: idx;
-      font-size: 0.66rem;
+      font-size: 0.75rem;
       color: var(--ink-dim);
       padding-top: 2px;
       letter-spacing: 0.02em;
@@ -380,36 +425,43 @@
     .card-main { grid-area: main; min-width: 0; }
     .card-title {
       font-family: var(--mono);
-      font-size: 0.82rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: var(--ink);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+    }
+    /* Non-LIVE status (BUILDING, BETA, MAINTENANCE…) so visitors know before clicking. */
+    .card-status {
+      font-size: 0.64rem; font-weight: 700; letter-spacing: 0.1em;
+      color: var(--ink-mid); border: 1px solid var(--ink-dim);
+      padding: 1px 6px; line-height: 1.5;
     }
     .card-desc {
       font-family: var(--mono);
-      font-size: 0.68rem;
-      color: var(--ink-dim);
+      font-size: 0.85rem;
+      color: var(--ink-mid);
       line-height: 1.55;
     }
     .card-tag {
       grid-area: tag;
-      font-size: 0.54rem;
-      letter-spacing: 0.1em;
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      line-height: 1.6;
       color: var(--ink-dim);
-      opacity: 0.75;
       text-align: right;
       padding-top: 3px;
     }
     .card-arrow {
       grid-area: arrow;
       justify-self: end;
-      font-size: 0.75rem; color: var(--ink-dim);
-      opacity: 0.3; transition: opacity 0.15s, transform 0.15s;
+      font-size: 0.9rem; color: var(--ink-dim);
+      opacity: 0.55; transition: opacity 0.15s, transform 0.15s;
       padding-top: 1px;
     }
-    .card:hover .card-arrow { opacity: 0.85; transform: translate(1px, -1px); }
+    .card:hover .card-arrow, .card:focus-visible .card-arrow { opacity: 1; transform: translate(1px, -1px); }
 
     /* ── CREATIVE GRID ── */
     .creative-grid {
@@ -427,35 +479,36 @@
       display: block;
       transition: background 0.15s linear;
     }
-    .creative-card:hover { background: var(--ivory-dark); }
+    .creative-card:hover, .creative-card:focus-visible { background: var(--ivory-dark); }
+    .creative-card:focus-visible { outline-offset: -2px; }
     .creative-tag {
       font-family: var(--mono);
-      font-size: 0.56rem;
-      letter-spacing: 0.14em;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
       color: var(--ink-dim);
       display: block;
       margin-bottom: 10px;
     }
     .creative-title {
       font-family: var(--mono);
-      font-size: 0.76rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--ink);
       margin-bottom: 4px;
     }
     .creative-sub {
-      font-size: 0.63rem;
-      color: var(--ink-dim);
-      letter-spacing: 0.05em;
+      font-size: 0.8rem;
+      color: var(--ink-mid);
+      letter-spacing: 0.03em;
     }
 
     /* ── DISCLAIMER ── */
     .disclaimer {
       font-family: var(--mono);
-      font-size: 0.58rem;
-      color: var(--ink-dim);
+      font-size: 0.72rem;
+      color: var(--ink-mid);
       border: 1px solid var(--rule);
       padding: 12px 16px;
       margin: 12px 0 0;
@@ -473,7 +526,7 @@
     /* ── FOOTER ── */
     .footer {
       font-family: var(--mono);
-      font-size: 0.6rem;
+      font-size: 0.7rem;
       color: var(--ink-dim);
       letter-spacing: 0.1em;
       padding-top: 28px;
@@ -504,12 +557,11 @@
       border-left: 1px solid var(--editor-line);
       transform: translateX(102%);
       transition: transform 0.24s cubic-bezier(.2,.8,.2,1);
-      box-shadow: -24px 0 70px rgba(0,0,0,0.28);
       display: flex; flex-direction: column;
       font-family: var(--mono);
     }
     body.edit-mode .editor-backdrop { opacity: 1; visibility: visible; }
-    body.edit-mode .portfolio-editor { transform: translateX(0); }
+    body.edit-mode .portfolio-editor { transform: translateX(0); box-shadow: -24px 0 70px rgba(0,0,0,0.28); }
     .editor-head {
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
       padding: 18px 20px; border-bottom: 1px solid var(--editor-line);
@@ -614,10 +666,13 @@
         padding: 28px 20px 26px;
         text-align: center;
       }
-      .profile-avatar { font-size: 3rem; }
+      .hero { padding: 22px 20px 20px; }
+      .profile-wrap { margin-bottom: 10px; }
+      .profile-avatar { font-size: 2.2rem; }
+      .handle { font-size: 1.5rem; margin-bottom: 10px; }
       .tagline { border-left: none; border: 1px solid var(--rule); padding: 10px 16px; background: var(--ivory-dark); display: inline-block; }
-      .contact-line { border-top: none; padding-top: 10px; }
-      .contact-line::before { content: ''; }
+      .contact-line { border-top: none; padding-top: 10px; flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 18px; }
+      .contact-line a { min-height: 36px; }
       .hero-meta { display: none; }
 
       .main { padding: 28px 20px 64px; }
@@ -635,8 +690,8 @@
     @media (max-width: 480px) {
       .top-bar { padding: 8px 12px; }
       .term-path { font-size: 0.6rem; }
-      .mode-btn { min-width: 118px; font-size: 0.56rem; padding: 5px 10px; }
-      .creative-grid { grid-template-columns: 1fr 1fr; }
+      .mode-btn { min-width: 118px; font-size: 0.64rem; padding: 5px 10px; }
+      .creative-grid { grid-template-columns: 1fr; }
       .creative-card { padding: 16px 10px; }
       .portfolio-editor { border-left: 0; }
       .editor-head, .editor-list-view, .editor-form-view { padding-left: 14px; padding-right: 14px; }
@@ -645,10 +700,20 @@
       .editor-item-controls { display: grid; grid-template-columns: repeat(2, 30px); }
       .editor-footer { padding-left: 14px; padding-right: 14px; }
     }
+    /* Respect OS "reduce motion": no shaking button, blinking cursor, or
+       6-second transition (Fun Mode loads straight away instead). */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .shell { animation: none; }
+      .cursor { animation: none; }
+      .mode-btn.phase-uneasy, .mode-btn.phase-chaos { animation: none; text-shadow: none; }
+      .card, .card-arrow, .creative-card { transition: none; }
+    }
   </style>
 </head>
 
 <body>
+  <a class="skip-link" href="#main">Skip to projects</a>
 
   <!-- ══ TOP BAR ══ -->
   <div class="top-bar">
@@ -658,17 +723,18 @@
         <span class="tdot"></span>
         <span class="tdot"></span>
       </div>
-      <span class="term-path">สวัสดี, ท่านผู้เจริญ</span>
+      <span class="term-path" lang="th">สวัสดี, ท่านผู้เจริญ</span>
     </div>
 
-    <button class="mode-btn phase-formal" id="modeBtn" onclick="activateFunMode()">
+    <button class="mode-btn phase-formal" id="modeBtn" type="button" aria-label="Switch to Fun mode (animated view)" onclick="activateFunMode()">
       <span class="mode-btn-label" id="modeBtnLabel">[ TOGGLE VIEW ]</span>
     </button>
   </div>
 
-  <section class="toggle-intro" id="toggleIntro" hidden aria-hidden="true">
-    <div class="toggle-tty"><pre><span id="toggleTyped"></span><span class="toggle-cursor">_</span></pre></div>
-    <div class="toggle-surge">
+  <section class="toggle-intro" id="toggleIntro" hidden>
+    <button class="toggle-skip" id="toggleSkip" type="button">SKIP ▸ (ESC)</button>
+    <div class="toggle-tty" aria-hidden="true"><pre><span id="toggleTyped"></span><span class="toggle-cursor">_</span></pre></div>
+    <div class="toggle-surge" aria-hidden="true">
       <div class="surge-error">FATAL: NORMALITY OVERFLOW<br><span>RECOVERING PERSONALITY...</span></div>
       <div class="surge-shards"><i></i><i></i><i></i><i></i></div>
       <div class="surge-orbit"></div>
@@ -682,17 +748,20 @@
 
     <header class="hero">
       <div class="profile-wrap">
-        <span class="profile-avatar">[  ]</span>
+        <span class="profile-avatar" aria-hidden="true">[  ]</span>
       </div>
 
-      <div class="handle">trvkc<span class="cursor"></span></div>
+      <h1 class="handle">trvkc<span class="cursor" aria-hidden="true"></span></h1>
 
       <div class="tagline">
         Independent developer. Tool-builder.<br>
         Fixing personal pain points since whenever.
       </div>
 
-      <div class="contact-line">cryptotrvkc@gmail.com</div>
+      <div class="contact-line">
+        <a href="mailto:cryptotrvkc@gmail.com">cryptotrvkc@gmail.com</a>
+        <a href="https://github.com/0xtrvkc" target="_blank" rel="noopener">github.com/0xtrvkc<span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
 
       <div class="hero-meta">
         STATUS <span>ACTIVE</span><br>
@@ -701,11 +770,11 @@
       </div>
     </header>
 
-    <main class="main">
+    <main class="main" id="main" tabindex="-1">
 
       <!-- TOOLS -->
       <div class="section-block">
-        <div class="section-label"><span class="count">01</span> tools &amp; instruments</div>
+        <h2 class="section-label"><span class="count">01</span> tools &amp; instruments</h2>
 
         <div class="cards" id="tools-list">
 
@@ -716,7 +785,7 @@
               <div class="card-desc">Dynamic BTC analytics dashboard with MVRV ratio visualisation</div>
             </div>
             <span class="card-tag">BITCOIN · ON-CHAIN · ANALYTICS</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/dynamic-btc-analytics-dashboard_mobile/" target="_blank" rel="noopener">
@@ -726,7 +795,7 @@
               <div class="card-desc">Dynamic BTC analytics dashboard with MVRV ratio visualisation</div>
             </div>
             <span class="card-tag">BITCOIN · ON-CHAIN · ANALYTICS</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/dynamic-btc-dxy-analytics-dashboard/" target="_blank" rel="noopener">
@@ -736,7 +805,7 @@
               <div class="card-desc">Dynamic BTC analytics dashboard with DXY visualisation</div>
             </div>
             <span class="card-tag">BITCOIN · DXY · ANALYTICS</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/BTC-Daily-Short-Call-Premium-Income-Checklist/" target="_blank" rel="noopener">
@@ -746,7 +815,7 @@
               <div class="card-desc">Daily short-call premium income checklist &amp; indicator suite</div>
             </div>
             <span class="card-tag">OPTIONS · 0DTE · SIGNAL</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/btcLoanAnalyzer/" target="_blank" rel="noopener">
@@ -756,7 +825,7 @@
               <div class="card-desc">Model BTC-collateral loans: LTV, liquidation, and cash flow</div>
             </div>
             <span class="card-tag">DEFI · LENDING · CALCULATOR</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/Gold-OG-GC-intraday-oi-SD-Visualizer/" target="_blank" rel="noopener">
@@ -766,7 +835,7 @@
               <div class="card-desc">Intraday OI standard deviation visualiser for Gold (OG|GC)</div>
             </div>
             <span class="card-tag">GOLD · OI · STD-DEV</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/Gold-OG-GC-intraday-oi-SD-Visualizer_mobile/" target="_blank" rel="noopener">
@@ -776,7 +845,7 @@
               <div class="card-desc">Intraday OI standard deviation visualiser for Gold (OG|GC)</div>
             </div>
             <span class="card-tag">GOLD · OI · STD-DEV</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/itd-oi-db/" target="_blank" rel="noopener">
@@ -786,7 +855,7 @@
               <div class="card-desc">Volatility-to-volatility Gold (OG|GC) open interest database</div>
             </div>
             <span class="card-tag">VOL · DATABASE · GOLD</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/pvd-vs-investment/" target="_blank" rel="noopener">
@@ -796,7 +865,7 @@
               <div class="card-desc">Comparing a provident fund with your investment growth</div>
             </div>
             <span class="card-tag">COMPARING · RETIREMENT · FUTURE PLAN</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/btcEmaCrossBacktest/" target="_blank" rel="noopener">
@@ -806,7 +875,7 @@
               <div class="card-desc">Dual-EMA crossover strategy on historical BTC/USD price data</div>
             </div>
             <span class="card-tag">BTC · EMA · BACKTEST</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/prop_challenge_simulator/" target="_blank" rel="noopener">
@@ -816,7 +885,7 @@
               <div class="card-desc">Prop Challenge Pass-Probability Simulator</div>
             </div>
             <span class="card-tag">Prop · Challenge · Probability</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/Fade-self-erasing-clipboard/" target="_blank" rel="noopener">
@@ -826,7 +895,7 @@
               <div class="card-desc">A cross-device clipboard that self-erases</div>
             </div>
             <span class="card-tag">CLIPBOARD · SELF-ERASING · CROSS-DEVICE</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
 
           <a class="card" href="https://0xtrvkc.github.io/btc-options-sandbox/" target="_blank" rel="noopener">
@@ -836,7 +905,7 @@
               <div class="card-desc">A browser-based BTC range-risk research terminal</div>
             </div>
             <span class="card-tag">BTC · OPTIONS · SANDBOX</span>
-            <span class="card-arrow">↗</span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </a>
           
           <!-- Static no-JavaScript fallback only. Runtime cards come from
@@ -847,7 +916,7 @@
 
       <!-- CREATIVE -->
       <div class="section-block">
-        <div class="section-label"><span class="count">02</span> creative output</div>
+        <h2 class="section-label"><span class="count">02</span> creative output</h2>
 
         <div class="creative-grid" id="creative-list">
           <a class="creative-card" href="https://instagram.com/expsr.v" target="_blank" rel="noopener">
@@ -902,16 +971,23 @@
     card.rel = 'noopener';
 
     const idx = makeElement('span', 'card-idx');
+    idx.setAttribute('aria-hidden', 'true');
     const main = makeElement('div', 'card-main');
+    const title = makeElement('h3', 'card-title', item.title);
+    const status = String(item.status || '').trim().toUpperCase();
+    if (status && status !== 'LIVE') title.append(makeElement('span', 'card-status', status));
     main.append(
-      makeElement('div', 'card-title', item.title),
-      makeElement('div', 'card-desc', item.description)
+      title,
+      makeElement('p', 'card-desc', item.description)
     );
+    const arrow = makeElement('span', 'card-arrow', '↗');
+    arrow.setAttribute('aria-hidden', 'true');
     card.append(
       idx,
       main,
       makeElement('span', 'card-tag', item.tags.join(' · ')),
-      makeElement('span', 'card-arrow', '↗')
+      arrow,
+      makeElement('span', 'sr-only', ' (opens in a new tab)')
     );
     return card;
   }
@@ -923,8 +999,9 @@
     card.rel = 'noopener';
     card.append(
       makeElement('span', 'creative-tag', '[ ' + item.label + ' ]'),
-      makeElement('div', 'creative-title', item.title),
-      makeElement('div', 'creative-sub', item.subtitle)
+      makeElement('h3', 'creative-title', item.title),
+      makeElement('div', 'creative-sub', item.subtitle),
+      makeElement('span', 'sr-only', ' (opens in a new tab)')
     );
     return card;
   }
@@ -1508,10 +1585,21 @@
 
   let phaseIdx = 0;
   let loopTimer = null;
+  const reduceMotion = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : { matches: false };
 
   function runLoop() { phaseIdx = 0; step(); }
 
   function step() {
+    // Reduced motion: keep the button calm and readable instead of looping the joke.
+    if (reduceMotion.matches) {
+      btn.classList.remove('phase-uneasy', 'phase-chaos');
+      btn.classList.add('phase-formal');
+      label.textContent = '[ TOGGLE VIEW ]';
+      loopTimer = setTimeout(step, 1500);
+      return;
+    }
     const phase = PHASES[phaseIdx];
     btn.classList.remove('phase-formal', 'phase-uneasy', 'phase-chaos');
     btn.classList.add(phase.cls);
@@ -1567,6 +1655,7 @@
     clearTimeout(introTimer); introTimer = 0;
     introRunning = false;
     intro.classList.remove('active'); intro.hidden = true;
+    document.body.style.overflow = '';
     introTyped.textContent = ''; introWindow.scrollTop = 0;
     btn.disabled = false; label.textContent = '[ TOGGLE VIEW ]';
   }
@@ -1600,6 +1689,17 @@
 
   runLoop();
 
+  const introSkip = document.getElementById('toggleSkip');
+  introSkip.addEventListener('click', function () {
+    if (introRunning) loadFunPortfolio();
+  }, { signal: normalEvents.signal });
+  window.addEventListener('keydown', function (event) {
+    if (introRunning && (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      loadFunPortfolio();
+    }
+  }, { signal: normalEvents.signal });
+
   window.activateFunMode = function () {
     if (introRunning) return;
     clearTimeout(loopTimer);
@@ -1607,7 +1707,11 @@
     btn.classList.add('phase-formal');
     introRunning = true;
     btn.disabled = true; label.textContent = '[ EXECUTING... ]';
+    // Reduced motion: skip the 6-second flashing transition entirely.
+    if (reduceMotion.matches) { loadFunPortfolio(); return; }
     intro.hidden = false;
+    document.body.style.overflow = 'hidden';
+    introSkip.focus({ preventScroll: true });
     requestAnimationFrame(function () {
       if (!introRunning) return;
       intro.classList.add('active');
@@ -1648,7 +1752,7 @@
       --magenta: #ff3ec8;
       --amber:   #ffb43d;
       --ghost:   #eaf2ff;
-      --dim:     #5c6b80;
+      --dim:     #8b9bb3;
       --line:    rgba(234,242,255,0.08);
       --display: 'Bricolage Grotesque', system-ui, sans-serif;
       --mono:    'JetBrains Mono', 'Courier New', monospace;
@@ -1687,11 +1791,11 @@
     .dot-a { background: var(--magenta); }
     .dot-b { background: var(--amber); }
     .dot-c { background: var(--volt); }
-    .path { font-size: 0.66rem; color: var(--dim); letter-spacing: 0.06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .path { font-size: 0.72rem; color: var(--dim); letter-spacing: 0.06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .tb-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
     .uptime-wrap { font-size: 0.6rem; color: var(--dim); letter-spacing: 0.08em; }
     #uptime { color: var(--volt); }
-    .normal-mode-btn { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; background: transparent; color: var(--dim); border: 1px solid var(--line); padding: 5px 12px; border-radius: 20px; cursor: pointer; white-space: nowrap; transition: color 0.15s, border-color 0.15s; }
+    .normal-mode-btn { font-family: var(--mono); font-size: 0.68rem; min-height: 32px; letter-spacing: 0.08em; background: transparent; color: var(--dim); border: 1px solid var(--line); padding: 5px 12px; border-radius: 20px; cursor: pointer; white-space: nowrap; transition: color 0.15s, border-color 0.15s; }
     .normal-mode-btn:hover { color: var(--ghost); border-color: var(--volt); }
 
     /* ── hero / boot sequence ── */
@@ -1728,13 +1832,14 @@
     .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px 90px; position: relative; }
     .sec-head { display: flex; align-items: baseline; gap: 12px; margin: 54px 0 20px; position: relative; z-index: 10; }
     .sec-head .n { font-family: var(--display); font-weight: 800; color: var(--volt); font-size: 0.85rem; }
-    .sec-head .tag { font-size: 0.66rem; letter-spacing: 0.16em; color: var(--ghost); opacity: 0.85; }
+    .sec-head .tag { font-size: 0.72rem; letter-spacing: 0.16em; color: var(--ghost); opacity: 0.85; }
     .sec-head .tag.dim { color: var(--dim); opacity: 1; letter-spacing: 0.08em; }
     .sec-head .rule { flex: 1; height: 1px; background: var(--line); }
 
     /* ── tool cards (terminal windows) ── */
     .procs { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 10; perspective: 1000px; }
     .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; text-decoration: none; color: inherit; display: block; position: relative; transition: transform 0.28s cubic-bezier(.2,.8,.2,1), border-color 0.28s, box-shadow 0.28s; }
+    .card:focus-visible { border-color: var(--accent, var(--volt)); box-shadow: 0 0 0 1px var(--accent, var(--volt)); }
     .card:hover { transform: translateY(-5px); border-color: var(--accent, var(--volt)); box-shadow: 0 0 0 1px var(--accent, var(--volt)), 0 24px 48px -24px var(--accent, var(--volt)); }
     .card::after { content: ''; position: absolute; left: 0; right: 0; top: -40%; height: 40%; background: linear-gradient(180deg, rgba(255,255,255,0.12), transparent); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
     .card:hover::after { opacity: 1; animation: sweep 0.9s ease forwards; }
@@ -1742,15 +1847,15 @@
     .card-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,0.02); }
     .card-bar .dots { display: flex; gap: 4px; }
     .card-bar .dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block; }
-    .card-bar .fname { font-size: 0.64rem; color: var(--dim); letter-spacing: 0.03em; margin-left: 2px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .card-bar .live { font-size: 0.54rem; letter-spacing: 0.1em; color: var(--accent, var(--volt)); border: 1px solid currentColor; padding: 1px 6px; border-radius: 20px; flex-shrink: 0; }
+    .card-bar .fname { font-size: 0.7rem; color: var(--dim); letter-spacing: 0.03em; margin-left: 2px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-bar .live { font-size: 0.62rem; letter-spacing: 0.1em; color: var(--accent, var(--volt)); border: 1px solid currentColor; padding: 1px 6px; border-radius: 20px; flex-shrink: 0; }
     .card-body { padding: 18px 16px 16px; }
-    .card-idx { font-size: 0.6rem; color: var(--dim); letter-spacing: 0.06em; }
+    .card-idx { font-size: 0.68rem; color: var(--dim); letter-spacing: 0.06em; }
     .card-title { font-family: var(--display); font-weight: 700; font-size: 1.12rem; color: var(--ghost); margin: 5px 0 6px; letter-spacing: -0.01em; }
-    .card-desc { font-size: 0.78rem; color: var(--dim); line-height: 1.55; }
+    .card-desc { font-size: 0.85rem; color: #b4c0d2; line-height: 1.55; }
     .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-    .chip { font-size: 0.58rem; letter-spacing: 0.05em; color: var(--accent, var(--volt)); border: 1px solid var(--accent, var(--volt)); opacity: 0.85; padding: 2px 7px; border-radius: 20px; }
-    .card-launch { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 0.62rem; color: var(--dim); }
+    .chip { font-size: 0.66rem; letter-spacing: 0.05em; color: var(--accent, var(--volt)); border: 1px solid var(--accent, var(--volt)); opacity: 0.85; padding: 2px 7px; border-radius: 20px; }
+    .card-launch { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 0.7rem; color: var(--dim); }
     .card-launch .go { color: var(--accent, var(--volt)); opacity: 0; transform: translateX(-4px); transition: opacity 0.2s, transform 0.2s; }
     .card:hover .card-launch .go { opacity: 1; transform: translateX(0); }
 
@@ -1766,7 +1871,7 @@
     .creative-sub { font-size: 0.7rem; color: var(--dim); letter-spacing: 0.03em; }
 
     /* ── footer ── */
-    .sys-log { position: relative; z-index: 10; border: 1px solid var(--line); background: var(--panel); padding: 14px 16px; font-size: 0.64rem; color: var(--dim); line-height: 1.7; margin-top: 56px; border-radius: 8px; }
+    .sys-log { position: relative; z-index: 10; border: 1px solid var(--line); background: var(--panel); padding: 14px 16px; font-size: 0.74rem; color: var(--dim); line-height: 1.7; margin-top: 56px; border-radius: 8px; }
     .sys-tag { color: var(--volt); font-weight: 700; margin-right: 6px; }
     .footer-prompt { position: relative; z-index: 10; margin-top: 26px; font-size: 0.7rem; color: var(--dim); text-align: center; padding-bottom: 10px; }
 
@@ -2191,7 +2296,7 @@
     };
     const cancelAnimationFrame = id => { window.cancelAnimationFrame(id); frames.delete(id); };
     const listen = (target,type,fn,options) => target.addEventListener(type,fn,Object.assign({},options,{signal:events.signal}));
-    // Fun Mode is opt-in. Always start FX ON; the FX button explicitly pauses it.
+    // FX start ON unless the OS requests reduced motion; the FX button toggles it.
     let reduced = false;
     function dispose() {
       if (!scopeAlive) return;
@@ -3137,7 +3242,9 @@
         body.classList.toggle('fx-suspended',document.hidden);
         if (document.hidden) stop(); else { lastScroll = window.scrollY; nextIdle = performance.now()+600; start(); }
       });
-      resize(); setPaused(false,true);
+      // Visitors whose OS asks for reduced motion start paused; FX button opts back in.
+      const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      resize(); setPaused(prefersReducedMotion,true);
       onDispose.push(() => { stop(); if (observer) observer.disconnect(); visibleCards.clear(); });
       setTimeout(() => {
         if (!enabled()) return;
