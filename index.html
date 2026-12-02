@@ -706,7 +706,6 @@
       html { scroll-behavior: auto; }
       .shell { animation: none; }
       .cursor { animation: none; }
-      .mode-btn.phase-uneasy, .mode-btn.phase-chaos { animation: none; text-shadow: none; }
       .card, .card-arrow, .creative-card { transition: none; }
     }
   </style>
@@ -1592,14 +1591,6 @@
   function runLoop() { phaseIdx = 0; step(); }
 
   function step() {
-    // Reduced motion: keep the button calm and readable instead of looping the joke.
-    if (reduceMotion.matches) {
-      btn.classList.remove('phase-uneasy', 'phase-chaos');
-      btn.classList.add('phase-formal');
-      label.textContent = '[ TOGGLE VIEW ]';
-      loopTimer = setTimeout(step, 1500);
-      return;
-    }
     const phase = PHASES[phaseIdx];
     btn.classList.remove('phase-formal', 'phase-uneasy', 'phase-chaos');
     btn.classList.add(phase.cls);
