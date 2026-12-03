@@ -2296,7 +2296,7 @@
     };
     const cancelAnimationFrame = id => { window.cancelAnimationFrame(id); frames.delete(id); };
     const listen = (target,type,fn,options) => target.addEventListener(type,fn,Object.assign({},options,{signal:events.signal}));
-    // FX start ON unless the OS requests reduced motion; the FX button toggles it.
+    // Fun Mode is opt-in: FX always start ON (even with OS reduced motion); the FX button pauses them.
     let reduced = false;
     function dispose() {
       if (!scopeAlive) return;
@@ -3280,9 +3280,7 @@
         body.classList.toggle('fx-suspended',document.hidden);
         if (document.hidden) stop(); else { lastScroll = window.scrollY; nextIdle = performance.now()+600; start(); }
       });
-      // Visitors whose OS asks for reduced motion start paused; FX button opts back in.
-      const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      resize(); setPaused(prefersReducedMotion,true);
+      resize(); setPaused(false,true);
       onDispose.push(() => { stop(); if (observer) observer.disconnect(); visibleCards.clear(); });
       setTimeout(() => {
         if (!enabled()) return;
