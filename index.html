@@ -3224,6 +3224,45 @@
         }
       },{passive:true});
       listen(document,'pointercancel',() => { clearTouch(); tap = null; suppressClickUntil = performance.now()+400; },{passive:true});
+      // One combo hit, shared by taps and swipes: the streak keeps growing
+      // the same way whichever gesture feeds it. Returns -1 once the party starts.
+      function bumpCombo(x,y,now) {
+        const prevCombo = now-lastClick<950 ? combo : 0;
+        comboTaps = prevCombo ? comboTaps+1 : 1;
+        const gain = comboGain(comboTaps);
+        combo = Math.min(COMBO_MAX,prevCombo+gain); lastClick = now;
+        setComboLabel();
+        updateComboStyle();
+        comboPop(x,y,gain);
+        if (combo >= COMBO_MAX) { startParty(); return -1; }
+        if (combo >= 10 && Math.floor(combo/10) > Math.floor(prevCombo/10)) { milestoneGlitch(); showCameo(); spawn(x,y,coarse ? 65 : 120,1.5,'confetti'); ring(x,y,1.1); }
+        return prevCombo;
+      }
+      // Swipes: every SWIPE_STEP px a finger (or a held mouse button) travels
+      // counts as one combo hit, at most one per SWIPE_GAP ms. Touch uses passive
+      // touch events so the hits keep coming while the page scrolls natively.
+      const SWIPE_STEP = coarse ? 70 : 110, SWIPE_GAP = 110;
+      let swipe = null;
+      function swipeStart(x,y,el) {
+        swipe = (partyActive || (el && el.closest && el.closest('#normalModeBtn,#fxPauseBtn'))) ? null : {x,y,dist:0,lastHit:0};
+      }
+      function swipeMove(x,y) {
+        if (!swipe || partyActive || !enabled()) return;
+        swipe.dist += Math.hypot(x-swipe.x,y-swipe.y); swipe.x = x; swipe.y = y;
+        const now = performance.now();
+        if (swipe.dist < SWIPE_STEP || now-swipe.lastHit < SWIPE_GAP) return;
+        swipe.dist = 0; swipe.lastHit = now;
+        heat = Math.min(100,heat+6);
+        spawn(x,y,coarse ? 14 : 26,.7,'trail');
+        if (bumpCombo(x,y,now) < 0) swipe = null;
+      }
+      listen(document,'touchstart',e => { const t = e.touches[0]; if (e.touches.length === 1) swipeStart(t.clientX,t.clientY,e.target); else swipe = null; },{passive:true});
+      listen(document,'touchmove',e => { const t = e.touches[0]; if (t && e.touches.length === 1) swipeMove(t.clientX,t.clientY); },{passive:true});
+      listen(document,'touchend',() => { swipe = null; },{passive:true});
+      listen(document,'touchcancel',() => { swipe = null; },{passive:true});
+      listen(document,'pointerdown',e => { if (e.pointerType !== 'touch' && e.button === 0) swipeStart(e.clientX,e.clientY,e.target); },{passive:true});
+      listen(document,'pointermove',e => { if (e.pointerType !== 'touch' && (e.buttons & 1)) swipeMove(e.clientX,e.clientY); },{passive:true});
+      listen(document,'pointerup',e => { if (e.pointerType !== 'touch') swipe = null; },{passive:true});
       listen(document,'click',e => {
         if (partyActive) { e.preventDefault(); e.stopImmediatePropagation(); return; }
         if (!enabled() || e.target.closest('#normalModeBtn,#fxPauseBtn') || (e.detail && performance.now()<suppressClickUntil)) return;
@@ -3231,16 +3270,8 @@
         const target = e.target.closest('a,button,input,select,textarea,summary,[role="button"]');
         let x = e.clientX, y = e.clientY;
         if (!e.detail && target) { const r = target.getBoundingClientRect(); x = r.left+r.width/2; y = r.top+r.height/2; }
-        const prevCombo = now-lastClick<950 ? combo : 0;
-        comboTaps = prevCombo ? comboTaps+1 : 1;
-        const gain = comboGain(comboTaps);
-        combo = Math.min(COMBO_MAX,prevCombo+gain); lastClick = now;
         heat = Math.min(100,heat+(target ? 8 : 16));
-        setComboLabel();
-        updateComboStyle();
-        comboPop(x,y,gain);
-        if (combo >= COMBO_MAX) { e.preventDefault(); e.stopImmediatePropagation(); startParty(); return; }
-        if (combo >= 10 && Math.floor(combo/10) > Math.floor(prevCombo/10)) { milestoneGlitch(); showCameo(); spawn(x,y,coarse ? 65 : 120,1.5,'confetti'); ring(x,y,1.1); }
+        if (bumpCombo(x,y,now) < 0) { e.preventDefault(); e.stopImmediatePropagation(); return; }
         if (target && target.matches('.profile-emoji')) return;
         if (!target) {
           const exponential = Math.pow(Math.min(combo,99)/99,2.15);
