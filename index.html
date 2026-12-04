@@ -1900,6 +1900,10 @@
     .normal-mode-btn { min-height: 34px; color: #c0cee0; font-size: .65rem; }
     #fxPauseBtn { border-color: rgba(198,255,61,.55); color: var(--volt); }
     #fxPauseBtn[aria-pressed="true"] { color: var(--ghost); border-color: var(--dim); }
+    #soundBtn { border-color: rgba(51,230,255,.55); color: var(--cyan); }
+    #soundBtn[aria-pressed="true"] { color: var(--ghost); border-color: var(--dim); }
+    #soundBtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    #soundBtn .snd-icon { font-size: 1.05em; line-height: 1; }
     .dot { animation: dot-hop 1.8s ease-in-out infinite; }
     .dot-b { animation-delay: -.3s; }
     .dot-c { animation-delay: -.6s; }
@@ -2066,6 +2070,10 @@
       .path { font-size: .75rem; }
       .normal-mode-btn { min-height: 44px; padding: 8px 10px; font-size: .75rem; letter-spacing: .02em; touch-action: manipulation; }
       #fxPauseBtn { min-width: 6.25rem; }
+      #soundBtn { min-width: 44px; padding-left: 0; padding-right: 0; }
+      .terminal-bar .tb-left { min-width: 6.5rem; }
+      #soundBtn .snd-text { display: none; }
+      #soundBtn .snd-icon { font-size: 1.15rem; }
       .hero-boot { padding: 36px max(20px,env(safe-area-inset-left,0px)) 26px; }
       .wordmark { font-size: clamp(4rem,19vw,6rem); }
       .boot-line { font-size: .75rem; letter-spacing: .04em; }
@@ -2155,6 +2163,7 @@
     <div class="tb-right">
       <span class="uptime-wrap">UPTIME <span id="uptime">00:00:00</span></span>
       <button class="normal-mode-btn" id="fxPauseBtn" type="button" aria-pressed="false" aria-label="Pause fun animations">FX: ON</button>
+      <button class="normal-mode-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Mute sound effects"><span class="snd-icon" aria-hidden="true">🔊</span><span class="snd-text">SOUND: ON</span></button>
       <button class="normal-mode-btn" id="normalModeBtn" type="button" onclick="goNormalMode()">NORMAL MODE</button>
     </div>
   </div>
@@ -2309,6 +2318,132 @@
     }
     window.__trvkcDispose = dispose;
     listen(window,'pagehide',event => { if (!event.persisted) dispose(); });
+
+    /* ── Fun Mode sound ──
+       Every sound is synthesised live with the Web Audio API: no audio files to download.
+       Browsers only allow audio after a user gesture, so the AudioContext is created and
+       resumed inside the first click / tap / key press. Sounds are short one-shots
+       (all well under 3 s) that answer the visitor's own actions; there is no background
+       music. The SOUND button mutes everything and the choice is remembered. Pitch climbs a
+       pentatonic scale as the combo streak grows, so fast streaks sound musical, not noisy.
+       iPhone keeps the default "ambient" audio session, so the ring/silent switch still mutes it. */
+    const sfx = (() => {
+      const KEY = 'trvkc:fun-sound';
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const PENTA = [0,2,4,7,9];
+      let on = true, ac = null, master = null, noiseBuf = null, voices = 0;
+      try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
+      function ensure() {
+        if (!AC || !on || !scopeAlive) return false;
+        if (!ac) {
+          try {
+            ac = new AC();
+            const comp = ac.createDynamicsCompressor();
+            comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 8;
+            comp.attack.value = .003; comp.release.value = .18;
+            master = ac.createGain(); master.gain.value = .3;
+            master.connect(comp); comp.connect(ac.destination);
+            noiseBuf = ac.createBuffer(1,Math.floor(ac.sampleRate*.8),ac.sampleRate);
+            const d = noiseBuf.getChannelData(0);
+            for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1;
+          } catch (e) { ac = null; return false; }
+        }
+        if (ac.state === 'suspended' && !document.hidden) ac.resume().catch(() => {});
+        return ac.state !== 'closed';
+      }
+      // Sounds from timers (not gestures) only play once audio is already running.
+      const live = () => on && ac && ac.state === 'running';
+      const note = n => 261.63*Math.pow(2,(Math.floor(n/5)*12+PENTA[n%5])/12);
+      function env(g,t,vol,attack,dur) {
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.exponentialRampToValueAtTime(vol,t+attack);
+        g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      }
+      function track(node,a,b) { voices++; node.onended = () => { voices--; node.disconnect(); a.disconnect(); if (b) b.disconnect(); }; }
+      function tone(type,f,f2,dur,vol,delay,slide) {
+        const t = ac.currentTime+.004+(delay || 0);
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f,t);
+        if (f2) osc.frequency.exponentialRampToValueAtTime(f2,t+dur*(slide || .7));
+        env(g,t,vol,.005,dur);
+        osc.connect(g); g.connect(master);
+        osc.start(t); osc.stop(t+dur+.03); track(osc,g);
+      }
+      function hiss(filter,f,f2,dur,vol,delay,q) {
+        const t = ac.currentTime+.004+(delay || 0);
+        const src = ac.createBufferSource(), bq = ac.createBiquadFilter(), g = ac.createGain();
+        src.buffer = noiseBuf; src.loop = true;
+        bq.type = filter; bq.Q.value = q || .8;
+        bq.frequency.setValueAtTime(f,t);
+        if (f2) bq.frequency.exponentialRampToValueAtTime(f2,t+dur);
+        env(g,t,vol,.008,dur);
+        src.connect(bq); bq.connect(g); g.connect(master);
+        src.start(t,Math.random()*.3); src.stop(t+dur+.03); track(src,bq,g);
+      }
+      // Cap overlapping voices so long streaks stay crisp and cheap on phones.
+      function play(fn,fromGesture) {
+        if (fromGesture ? !ensure() : !live()) return;
+        if (voices >= 40) return;
+        try { fn(); } catch (e) {}
+      }
+      return {
+        // One combo hit. step = taps in the streak (sets the pitch), gain = combo added by this hit.
+        hit(step,gain,kind) {
+          play(() => {
+            const f = note(Math.min(step-1,14));
+            if (kind === 'swipe') {
+              hiss('bandpass',f*1.5,f*4,.14,.22,0,1.4);
+              tone('triangle',f,f*1.06,.09,.16);
+            } else {
+              tone('sine',f*2,f,.16,.42,0,.25);
+              tone('square',f,0,.05,.05);
+              hiss('highpass',3200,0,.03,.12);
+            }
+            if (gain > 1) tone('triangle',f*2,0,.14,Math.min(.06*gain,.24),.045);
+          },true);
+        },
+        // Empty-space blast: a thump that gets heavier as the combo climbs (power 0..1).
+        boom(power) { play(() => { tone('sine',150,42,.26+power*.2,.25+power*.45,0,.6); if (power > .35) hiss('lowpass',1800,200,.3+power*.25,.12+power*.2); },true); },
+        launch() { play(() => { tone('triangle',260,1050,.22,.28,0,.9); hiss('bandpass',800,4000,.2,.14,0,1); },true); },
+        milestone(step) { play(() => { const n = Math.min(step,12); [0,2,4].forEach((k,i) => tone('triangle',note(n+k),0,.2,.2,i*.065)); }); },
+        overdrive() { play(() => { tone('sawtooth',110,880,.55,.1,0,1); hiss('bandpass',400,5000,.6,.16,0,.9); tone('sine',90,40,.4,.4,.5); }); },
+        whoosh(up) { play(() => hiss('bandpass',up ? 600 : 2600,up ? 2600 : 600,.4,.14,0,1.2)); },
+        party() {
+          play(() => {
+            [0,2,4,5].forEach((k,i) => tone('square',note(5+k),0,.2,.09,i*.09));
+            [5,7,9,10].forEach(k => tone('triangle',note(k),0,1.1,.11,.4));
+            hiss('highpass',5000,1500,1,.18,.4);
+            tone('sine',120,40,.5,.5,.4);
+          });
+        },
+        get on() { return on; },
+        set(next) {
+          on = next;
+          try { localStorage.setItem(KEY,on ? 'on' : 'off'); } catch (e) {}
+          if (on) { if (ensure()) tone('triangle',note(7),note(9),.12,.2); }
+          else if (ac && ac.state === 'running') ac.suspend().catch(() => {});
+        },
+        unlock: ensure,
+        visibility(hidden) { if (!ac || ac.state === 'closed') return; if (hidden) ac.suspend().catch(() => {}); else if (on) ac.resume().catch(() => {}); },
+        close() { if (ac && ac.state !== 'closed') ac.close().catch(() => {}); ac = null; },
+        debug() { return {on,state:ac ? ac.state : 'none',voices}; }
+      };
+    })();
+    // Unlock audio on the first real gesture (touchstart doesn't count on iOS; touchend/click do).
+    ['pointerdown','pointerup','touchend','click','keydown'].forEach(type => listen(document,type,() => sfx.unlock(),{capture:true,passive:true}));
+    listen(document,'visibilitychange',() => sfx.visibility(document.hidden));
+    onDispose.push(() => sfx.close());
+    window.__trvkcSfx = sfx;
+    const soundBtn = document.getElementById('soundBtn');
+    function syncSoundBtn() {
+      soundBtn.setAttribute('aria-pressed',String(!sfx.on));
+      soundBtn.setAttribute('aria-label',sfx.on ? 'Mute sound effects' : 'Unmute sound effects');
+      soundBtn.querySelector('.snd-icon').textContent = sfx.on ? '🔊' : '🔇';
+      soundBtn.querySelector('.snd-text').textContent = sfx.on ? 'SOUND: ON' : 'SOUND: OFF';
+    }
+    listen(soundBtn,'click',() => { sfx.set(!sfx.on); syncSoundBtn(); });
+    syncSoundBtn();
 
     /* One data source, two skins. Accent follows position in portfolio-store.js
        and is applied to each Fun-mode card through its --accent custom property. */
@@ -2854,6 +2989,7 @@
       function startParty() {
         if (partyActive || !enabled()) return;
         partyActive = true;
+        sfx.party();
         partyFocus = document.activeElement;
         partyOverflow = body.style.overflow;
         partyInert = Array.from(body.children).filter(el => el !== party && el.tagName !== 'SCRIPT').map(el => [el,el.inert]);
@@ -2903,6 +3039,7 @@
         const now = performance.now();
         if (now-lastSuper < 1600) { spawn(x,y,50,1.1,'confetti'); return; }
         lastSuper = now; superUntil = now+5200;
+        sfx.overdrive();
         body.classList.add('fx-overdrive');
         spawn(x,y,coarse ? 100 : 220,1.7,'spiral');
         ring(x,y,1.9); shake();
@@ -3213,7 +3350,7 @@
         if (e.isPrimary === false) { clearTouch(); return; }
         lastInputWasTouch = e.pointerType === 'touch';
         suppressClickUntil = 0;
-        tap = {id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,type:e.pointerType,lastFx:performance.now(),control:!!e.target.closest('#normalModeBtn,#fxPauseBtn')};
+        tap = {id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,type:e.pointerType,lastFx:performance.now(),control:!!e.target.closest('#normalModeBtn,#fxPauseBtn,#soundBtn')};
         if (lastInputWasTouch) previewTouch(e.target.closest('.card,.creative-card'),e.clientX,e.clientY);
       },{passive:true});
       listen(document,'pointerup',e => {
@@ -3226,7 +3363,7 @@
       listen(document,'pointercancel',() => { clearTouch(); tap = null; suppressClickUntil = performance.now()+400; },{passive:true});
       // One combo hit, shared by taps and swipes: the streak keeps growing
       // the same way whichever gesture feeds it. Returns -1 once the party starts.
-      function bumpCombo(x,y,now) {
+      function bumpCombo(x,y,now,kind) {
         const prevCombo = now-lastClick<950 ? combo : 0;
         comboTaps = prevCombo ? comboTaps+1 : 1;
         const gain = comboGain(comboTaps);
@@ -3234,8 +3371,9 @@
         setComboLabel();
         updateComboStyle();
         comboPop(x,y,gain);
+        sfx.hit(comboTaps,gain,kind);
         if (combo >= COMBO_MAX) { startParty(); return -1; }
-        if (combo >= 10 && Math.floor(combo/10) > Math.floor(prevCombo/10)) { milestoneGlitch(); showCameo(); spawn(x,y,coarse ? 65 : 120,1.5,'confetti'); ring(x,y,1.1); }
+        if (combo >= 10 && Math.floor(combo/10) > Math.floor(prevCombo/10)) { sfx.milestone(comboTaps); milestoneGlitch(); showCameo(); spawn(x,y,coarse ? 65 : 120,1.5,'confetti'); ring(x,y,1.1); }
         return prevCombo;
       }
       // Swipes: every SWIPE_STEP px a finger (or a held mouse button) travels
@@ -3244,7 +3382,7 @@
       const SWIPE_STEP = coarse ? 70 : 110, SWIPE_GAP = 110;
       let swipe = null;
       function swipeStart(x,y,el) {
-        swipe = (partyActive || (el && el.closest && el.closest('#normalModeBtn,#fxPauseBtn'))) ? null : {x,y,dist:0,lastHit:0};
+        swipe = (partyActive || (el && el.closest && el.closest('#normalModeBtn,#fxPauseBtn,#soundBtn'))) ? null : {x,y,dist:0,lastHit:0};
       }
       function swipeMove(x,y) {
         if (!swipe || partyActive || !enabled()) return;
@@ -3254,7 +3392,7 @@
         swipe.dist = 0; swipe.lastHit = now;
         heat = Math.min(100,heat+6);
         spawn(x,y,coarse ? 14 : 26,.7,'trail');
-        if (bumpCombo(x,y,now) < 0) swipe = null;
+        if (bumpCombo(x,y,now,'swipe') < 0) swipe = null;
       }
       listen(document,'touchstart',e => { const t = e.touches[0]; if (e.touches.length === 1) swipeStart(t.clientX,t.clientY,e.target); else swipe = null; },{passive:true});
       listen(document,'touchmove',e => { const t = e.touches[0]; if (t && e.touches.length === 1) swipeMove(t.clientX,t.clientY); },{passive:true});
@@ -3265,17 +3403,18 @@
       listen(document,'pointerup',e => { if (e.pointerType !== 'touch') swipe = null; },{passive:true});
       listen(document,'click',e => {
         if (partyActive) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-        if (!enabled() || e.target.closest('#normalModeBtn,#fxPauseBtn') || (e.detail && performance.now()<suppressClickUntil)) return;
+        if (!enabled() || e.target.closest('#normalModeBtn,#fxPauseBtn,#soundBtn') || (e.detail && performance.now()<suppressClickUntil)) return;
         const now = performance.now();
         const target = e.target.closest('a,button,input,select,textarea,summary,[role="button"]');
         let x = e.clientX, y = e.clientY;
         if (!e.detail && target) { const r = target.getBoundingClientRect(); x = r.left+r.width/2; y = r.top+r.height/2; }
         heat = Math.min(100,heat+(target ? 8 : 16));
-        if (bumpCombo(x,y,now) < 0) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+        if (bumpCombo(x,y,now,'tap') < 0) { e.preventDefault(); e.stopImmediatePropagation(); return; }
         if (target && target.matches('.profile-emoji')) return;
         if (!target) {
           const exponential = Math.pow(Math.min(combo,99)/99,2.15);
           const power = 1.15 + exponential*4.8;
+          sfx.boom(exponential);
           spawn(x,y,(coarse ? 65 : 105)+Math.round(exponential*(coarse ? 190 : 420)),power,explosionIndex%2 ? 'confetti' : 'spiral');
           ring(x,y,power); ring(x,y,power*.55); shake();
           shout(WORDS[explosionIndex%WORDS.length],x,y-80,true);
@@ -3284,6 +3423,7 @@
           if (combo%5 === 0) overload(x,y,false);
         } else {
           spawn(x,y,coarse ? 44 : 80,1,'confetti'); ring(x,y,.55);
+          sfx.launch();
           shout(target.matches('a') ? 'LAUNCH!' : 'LET’S GO',x,y-30,false);
           animate(target,[{scale:'1'},{scale:'.96',offset:.3},{scale:'1.025',offset:.7},{scale:'1'}],{duration:380});
         }
@@ -3304,6 +3444,7 @@
         const now = performance.now();
         if (Math.abs(scrollSpeed)>23 && now-lastScrollWord>1700) {
           shout(delta>0 ? 'WHEEEE ↓' : 'BACK TO ORBIT ↑',width/2,height*.3,false); lastScrollWord = now;
+          sfx.whoosh(delta<0);
         }
       },{passive:true});
       listen(pauseBtn,'click',() => setPaused(!reduced,true));
