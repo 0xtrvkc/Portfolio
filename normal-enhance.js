@@ -15,14 +15,12 @@
 (function () {
   'use strict';
 
-  /* Screenshots that exist in assets/previews/<id>.webp. Tools added later
-     with the hidden editor get generated cover art instead. */
-  var PREVIEWS = {
-    'btc-mvrv-analytics': 1, 'btc-mvrv-analytics-mobile': 1, 'btc-dxy-analytics': 1,
-    'btc-0dte-signal': 1, 'btc-loan-analyzer': 1, 'gold-sd-visualizer': 1,
-    'pvd-vs-investment': 1, 'btc-ema-cross-backtest': 1, 'prop-challenge-sim': 1,
-    'btc-options-sandbox': 1
-  };
+  /* Each tool's showcase image comes from its "image" field (editable in the
+     hidden editor). Tools without one, or whose image fails to load, get
+     generated cover art instead. */
+  function imageOf(item) {
+    return item && typeof item.image === 'string' ? item.image.trim() : '';
+  }
   var CATS = ['bitcoin', 'gold', 'options', 'utilities'];
   var CAT_LABEL = { bitcoin: 'Bitcoin', gold: 'Gold', options: 'Options', utilities: 'Utilities' };
   var ARROW_UP_RIGHT = 'M7 17 17 7M7 7h10v10';
@@ -222,15 +220,23 @@
       artCanvases.forEach(drawArt);
     }
     function mediaFor(item) {
-      if (item && PREVIEWS[item.id]) {
+      var src = imageOf(item);
+      if (src) {
         var img = el('img');
-        img.src = 'assets/previews/' + item.id + '.webp';
+        img.addEventListener('error', function () {
+          img.__failed = true;
+          if (img.parentNode) img.replaceWith(artFor(item));
+        }, { once: true });
+        img.src = src;
         img.alt = '';
         img.loading = 'lazy';
         img.decoding = 'async';
         img.width = 960; img.height = 600;
         return img;
       }
+      return artFor(item);
+    }
+    function artFor(item) {
       var c = el('canvas', 'gen-art');
       c.width = 960; c.height = 600;
       c.__item = item;
@@ -302,8 +308,8 @@
       ['bitcoin', 'options', 'utilities', 'gold'].forEach(function (cat) {
         if (picks.length >= 3) return;
         var inCat = pool.filter(function (t) { return catOf(t) === cat; });
-        var best = inCat.filter(function (t) { return PREVIEWS[t.id] && String(t.status).toUpperCase() === 'LIVE'; })[0]
-          || inCat.filter(function (t) { return PREVIEWS[t.id]; })[0]
+        var best = inCat.filter(function (t) { return imageOf(t) && String(t.status).toUpperCase() === 'LIVE'; })[0]
+          || inCat.filter(function (t) { return imageOf(t); })[0]
           || inCat[0];
         if (best) picks.push(best);
       });
@@ -446,8 +452,9 @@
       if (!item) return;
       if (peekState.id !== id) {
         peekState.id = id;
-        if (!mediaCache[id]) mediaCache[id] = mediaFor(item);
-        peekMedia.replaceChildren(mediaCache[id]);
+        var key = id + '|' + imageOf(item);
+        if (!mediaCache[key] || mediaCache[key].__failed) mediaCache[key] = mediaFor(item);
+        peekMedia.replaceChildren(mediaCache[key]);
         peekUrl.textContent = hostPath(item.url);
       }
       peekTarget(e);

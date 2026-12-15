@@ -71,7 +71,7 @@ No Node.js runtime, npm dependencies, framework, or compilation step is required
 │   ├── icon-192.png
 │   └── icon-512.png
 ├── assets/
-│   └── previews/        # WebP screenshots of each live tool
+│   └── previews/        # WebP screenshots; set per tool via the editor's Showcase image field
 ├── fonts/               # self-hosted woff2 + licences
 ├── vendor/              # spectral.min.js, morphicons.iife.js
 ├── index.html

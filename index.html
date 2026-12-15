@@ -1001,6 +1001,13 @@
     .editor-field textarea { resize: vertical; min-height: 82px; }
     .editor-field input:focus, .editor-field textarea:focus, .editor-field select:focus { border-color: #d7ff69; }
     .editor-field small { color: var(--editor-dim); font-size: 0.54rem; line-height: 1.45; }
+    .editor-image-preview { position: relative; aspect-ratio: 16 / 10; max-width: 320px; border: 1px dashed var(--editor-line, #3a3a3a); border-radius: 6px; overflow: hidden; display: grid; place-items: center; background: rgba(255,255,255,0.03); }
+    .editor-image-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .editor-image-preview span { color: var(--editor-dim); font-size: 0.54rem; letter-spacing: 0.1em; text-align: center; padding: 8px; }
+    .editor-image-preview[data-state="ok"] { border-style: solid; }
+    .editor-image-preview[data-state="ok"] span { display: none; }
+    .editor-image-preview[data-state="error"] { border-color: #ff6b6b; }
+    .editor-image-preview[data-state="error"] span { color: #ff6b6b; }
     .editor-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .editor-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--editor-line); }
     .editor-footer {
@@ -1568,6 +1575,7 @@
             '<div class="editor-field"><label for="editUrl">Link</label><input id="editUrl" name="url" type="url" maxlength="1000" placeholder="https://…" required></div>',
             '<div class="editor-field" data-tool-field><label for="editDescription">Description</label><textarea id="editDescription" name="description" maxlength="320" required></textarea></div>',
             '<div class="editor-field" data-tool-field><label for="editTags">Tags</label><input id="editTags" name="tags" maxlength="240" placeholder="BTC, OPTIONS, RESEARCH"><small>Separate tags with commas. Normal mode uses the dots; Fun mode uses chips.</small></div>',
+            '<div class="editor-field" data-tool-field><label for="editImage">Showcase image</label><input id="editImage" name="image" maxlength="1000" placeholder="assets/previews/my-tool.webp or https://…" autocomplete="off" spellcheck="false"><small>Shown in featured cards and the hover preview (16:10 works best, e.g. 960×600). Leave empty for generated chart art.</small><div class="editor-image-preview" id="editImagePreview" data-state="empty"><img alt="" hidden><span>NO IMAGE · GENERATED ART</span></div></div>',
             '<div class="editor-form-grid" data-tool-field>',
               '<div class="editor-field"><label for="editFilename">Fun filename</label><input id="editFilename" name="filename" maxlength="100" placeholder="project.run"></div>',
               '<div class="editor-field"><label for="editStatus">Fun status</label><input id="editStatus" name="status" maxlength="30" placeholder="LIVE"></div>',
@@ -1764,6 +1772,32 @@
     if (field) field.value = nextValue == null ? '' : nextValue;
   }
 
+  function updateImagePreview() {
+    const box = editor.querySelector('#editImagePreview');
+    const field = editorForm.elements.namedItem('image');
+    if (!box || !field) return;
+    const img = box.querySelector('img');
+    const label = box.querySelector('span');
+    const store = window.TRVKCPortfolio;
+    const raw = field.value.trim();
+    const src = store && store.normalizeImage ? store.normalizeImage(raw) : raw;
+    img.onload = img.onerror = null;
+    if (!raw) {
+      img.hidden = true; img.removeAttribute('src');
+      box.dataset.state = 'empty'; label.textContent = 'NO IMAGE · GENERATED ART';
+      return;
+    }
+    if (!src) {
+      img.hidden = true; img.removeAttribute('src');
+      box.dataset.state = 'error'; label.textContent = 'USE A PATH LIKE assets/previews/x.webp OR AN https:// LINK';
+      return;
+    }
+    box.dataset.state = 'loading'; label.textContent = 'LOADING…';
+    img.onload = function () { box.dataset.state = 'ok'; img.hidden = false; };
+    img.onerror = function () { box.dataset.state = 'error'; img.hidden = true; label.textContent = 'IMAGE NOT FOUND · WILL USE GENERATED ART'; };
+    img.src = src;
+  }
+
   function generatedId(prefix) {
     return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
   }
@@ -1790,6 +1824,8 @@
     setValue('filename', item && item.filename);
     setValue('status', item && item.status || 'LIVE');
     setValue('action', item && item.action || './launch');
+    setValue('image', item && item.image);
+    updateImagePreview();
     setValue('subtitle', item && item.subtitle);
     setValue('platform', item && item.platform);
     setValue('label', item && item.label);
@@ -1867,6 +1903,12 @@
     setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
   }
 
+  let imagePreviewTimer = 0;
+  editorForm.elements.namedItem('image').addEventListener('input', function () {
+    clearTimeout(imagePreviewTimer);
+    imagePreviewTimer = setTimeout(updateImagePreview, 250);
+  });
+
   editorForm.addEventListener('submit', function (event) {
     event.preventDefault();
     const kind = editorForm.dataset.kind;
@@ -1883,7 +1925,8 @@
         tags: value('tags').split(/[,·\n]+/).map(function (tag) { return tag.trim(); }).filter(Boolean),
         filename: value('filename'),
         status: value('status'),
-        action: value('action')
+        action: value('action'),
+        image: value('image')
       };
     } else {
       item = {
