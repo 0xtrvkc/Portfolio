@@ -1081,16 +1081,6 @@
       .editor-item-controls { display: grid; grid-template-columns: repeat(2, 30px); }
       .editor-footer { padding-left: 14px; padding-right: 14px; }
     }
-    /* Respect OS "reduce motion": no shaking button, blinking cursor,
-       marquee, tilt, WebGL animation, or 6-second transition
-       (Fun Mode loads straight away instead). */
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      body { transition: none; }
-      .cursor, .status-dot, .rec::before, .scroll-cue::after, .vf b, .loops i { animation: none; }
-      .marquee-track { animation: none; }
-      .card, .card::before, .card::after, .card-arrow, .card-title, .feature, .feature-shot img, .feature-shot canvas, .creative-card, .creative-title, .btn { transition: none; }
-    }
   </style>
 </head>
 
@@ -2106,9 +2096,6 @@
 
   let phaseIdx = 0;
   let loopTimer = null;
-  const reduceMotion = window.matchMedia
-    ? window.matchMedia('(prefers-reduced-motion: reduce)')
-    : { matches: false };
 
   function runLoop() { phaseIdx = 0; step(); }
 
@@ -2223,8 +2210,6 @@
     btn.classList.add('phase-formal');
     introRunning = true;
     btn.disabled = true; label.textContent = '[ EXECUTING... ]';
-    // Reduced motion: skip the 6-second flashing transition entirely.
-    if (reduceMotion.matches) { loadFunPortfolio(); return; }
     intro.hidden = false;
     document.body.style.overflow = 'hidden';
     introSkip.focus({ preventScroll: true });

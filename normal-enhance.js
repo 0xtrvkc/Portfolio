@@ -3,7 +3,8 @@
  *
  * Runs after the main inline script has rendered the portfolio (it calls
  * window.__trvkcEnhance()). Everything here is progressive enhancement:
- * with no JavaScript, no WebGL or "reduce motion" on, the page still works.
+ * with no JavaScript or no WebGL, the page still works. Motion always runs,
+ * even when the OS "reduce motion" setting is on (the owner's choice).
  *
  *  - WebGL "ink field" behind the hero, painted with a Spectral.js
  *    (Kubelka-Munk) gradient between the four category colours
@@ -45,9 +46,9 @@
     var observers = [];
     var morphs = [];
     var M = window.Morphicons && window.Morphicons.createMorph ? window.Morphicons : null;
-    var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     var mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    var reduce = mqReduce.matches;
+    // Animation is forced on: the OS "reduce motion" setting is ignored.
+    var reduce = false;
 
     if (!reduce) root.classList.add('js-motion');
 
@@ -110,7 +111,7 @@
       else if (themeIcon) themeIcon.setAttribute('d', icon);
     }
     if (M && themeIcon) {
-      try { themeMorph = M.createMorph(themeIcon, currentTheme() === 'dark' ? SUN : MOON, { reducedMotion: 'user' }); morphs.push(themeMorph); }
+      try { themeMorph = M.createMorph(themeIcon, currentTheme() === 'dark' ? SUN : MOON, { reducedMotion: 'never' }); morphs.push(themeMorph); }
       catch (e) { themeMorph = null; }
     }
     syncThemeButton(false);
@@ -253,7 +254,7 @@
       if (!M || !path) return null;
       var m = morphByPath.get(path);
       if (!m) {
-        try { m = M.createMorph(path, ARROW_UP_RIGHT, { reducedMotion: 'user' }); } catch (e) { return null; }
+        try { m = M.createMorph(path, ARROW_UP_RIGHT, { reducedMotion: 'never' }); } catch (e) { return null; }
         morphByPath.set(path, m);
         morphs.push(m);
       }
