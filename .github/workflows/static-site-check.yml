@@ -41,6 +41,7 @@ jobs:
               Path('manifest.json'),
               Path('icons/icon-192.png'),
               Path('icons/icon-512.png'),
+              Path('normal-enhance.js'),
           ]
 
           missing = [str(path) for path in required if not path.is_file()]
@@ -137,6 +138,7 @@ jobs:
           node --check portfolio-data.js
           node --check portfolio-store.js
           node --check firebase-sync.js
+          node --check normal-enhance.js
 
           node <<'NODE'
           const fs = require('fs');

@@ -12,7 +12,7 @@ This repo is intentionally simple: a static GitHub Pages site with no framework,
 
 The portfolio has two personalities in one `index.html`:
 
-- **Normal mode** — editorial / terminal-inspired portfolio layout
+- **Normal mode** — an editorial "inky paper" layout: a WebGL dot-field hero, featured tools with live screenshots, a filterable index with a cursor-trailing preview, and a light/dark Flexoki theme
 - **Fun mode** — an embedded high-energy alternate UI with interactive effects and animation
 
 Both personalities render from one normalized content model. `portfolio-data.js` provides the repository fallback, while Cloud Firestore is the live source of truth. Changes made with the hidden editor are reflected in Normal and Fun mode without duplicate editing and persist across browsers and devices.
@@ -45,7 +45,12 @@ The Normal-mode toggle keeps its repeating button joke. Clicking it starts a six
 ## Stack
 
 - HTML, CSS, and vanilla JavaScript
-- Google Fonts loaded at runtime
+- Self-hosted type: [Departure Mono](https://departuremono.com) (pixel mono) and [Mona Sans](https://github.com/github/mona-sans) (variable sans), both OFL
+- [Flexoki](https://stephango.com/flexoki) colour palette (MIT), light and dark
+- [Spectral.js](https://github.com/rvanwijnen/spectral.js) for paint-like colour mixing in hover tints and the hero gradient (MIT, vendored)
+- [Morphicons](https://github.com/guillermolg00/morphicons) for spring-morphing arrows and the theme icon (MIT, vendored as an IIFE)
+- Background patterns adapted from [Pattern Craft](https://github.com/megh-bari/pattern-craft) (MIT)
+- Plain WebGL for the hero dot field; Google Fonts only in Fun mode
 - Canvas / DOM-based visual effects in fun mode
 - Firebase Authentication with Google sign-in
 - Cloud Firestore for global portfolio content and real-time sync
@@ -65,7 +70,12 @@ No Node.js runtime, npm dependencies, framework, or compilation step is required
 ├── icons/
 │   ├── icon-192.png
 │   └── icon-512.png
+├── assets/
+│   └── previews/        # WebP screenshots of each live tool
+├── fonts/               # self-hosted woff2 + licences
+├── vendor/              # spectral.min.js, morphicons.iife.js
 ├── index.html
+├── normal-enhance.js    # Normal-mode visual layer
 ├── firebase-sync.js
 ├── firestore.rules
 ├── portfolio-data.js
