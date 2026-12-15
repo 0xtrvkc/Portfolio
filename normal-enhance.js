@@ -25,7 +25,10 @@
   /* Sites that refuse to be shown inside another page (or need a login).
      Their cards fall back to the image, then to generated art. */
   var NO_FRAME = /(^|\.)(myfxbook|instagram|facebook|x|twitter|tradingview|youtube|google|linkedin|tiktok)\.com$/i;
-  var LIVE_W = 1440; // width the live page is rendered at before shrinking
+  // Phones run out of memory with several full sites open at once, so they
+  // render one live page at a time, at a smaller width.
+  var SMALL_DEVICE = !!(window.matchMedia && window.matchMedia('(max-width: 760px), (pointer: coarse)').matches);
+  var LIVE_W = SMALL_DEVICE ? 1024 : 1440; // width the live page is rendered at before shrinking
   function liveSrc(item) {
     if (!item || (item.showcase || 'live') !== 'live') return '';
     try {
@@ -243,8 +246,16 @@
     /* ── Live showcase: the real page, shrunk, not clickable ──────── */
     var liveBoxes = [];
     var liveIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { setLiveActive(en.target, en.isIntersecting); });
-    }, { rootMargin: '200px 0px' }) : null;
+      if (!SMALL_DEVICE) {
+        entries.forEach(function (en) { setLiveActive(en.target, en.isIntersecting); });
+        return;
+      }
+      // Small device: keep only the showcase that is most on screen running.
+      entries.forEach(function (en) { en.target.__ratio = en.isIntersecting ? en.intersectionRatio : 0; });
+      var best = null;
+      liveBoxes.forEach(function (b) { if ((b.__ratio || 0) > 0.15 && (!best || b.__ratio > best.__ratio)) best = b; });
+      liveBoxes.forEach(function (b) { setLiveActive(b, b === best); });
+    }, SMALL_DEVICE ? { threshold: [0, 0.15, 0.3, 0.5, 0.7, 0.9, 1] } : { rootMargin: '200px 0px' }) : null;
     var liveRO = 'ResizeObserver' in window ? new ResizeObserver(function (entries) {
       entries.forEach(function (en) { fitLive(en.target); });
     }) : null;
@@ -262,18 +273,19 @@
     function setLiveActive(box, active) {
       var fr = box.__frame;
       if (!fr) return;
-      clearTimeout(box.__unload);
       if (active) {
+        clearTimeout(box.__unload); box.__unload = 0;
         if (!fr.getAttribute('src')) {
           box.classList.remove('ready');
           fr.setAttribute('src', fr.__src);
         }
-      } else if (fr.getAttribute('src')) {
+      } else if (fr.getAttribute('src') && !box.__unload) {
         // Off screen for a while: unload so the tool stops using CPU and data.
         box.__unload = setTimeout(function () {
+          box.__unload = 0;
           fr.removeAttribute('src');
           box.classList.remove('ready');
-        }, 20000);
+        }, SMALL_DEVICE ? 900 : 20000);
         timers.push(box.__unload);
       }
     }
