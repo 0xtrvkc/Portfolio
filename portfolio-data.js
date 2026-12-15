@@ -8,133 +8,45 @@ window.TRVKC_PORTFOLIO_DEFAULTS = {
   "schemaVersion": 1,
   "tools": [
     {
+      "id": "tool-mwsqjowk-2dws3",
+      "title": "Jarn-Neow",
+      "description": "A free risk-management tool for forex traders",
+      "url": "https://jarn-neow.vercel.app/#",
+      "tags": ["BEGINNER", "FOREX", "RISK-FREE"],
+      "filename": "project_11.run",
+      "status": "LIVE",
+      "action": "./launch",
+      "accent": "volt"
+    },
+    {
+      "id": "tool-mv3wbi0c-wi69n",
+      "title": "XAUUSD Walk Forward Testing (FTMO's rules applied)",
+      "description": "RRR 1:1, Risk per trade ~0.4% (~1/128 Kelly)",
+      "url": "https://www.myfxbook.com/members/trvkc/oi-forward-test/12165968",
+      "tags": ["GOLD", "OI", "WALK FORWARD"],
+      "filename": "xauusd.run",
+      "status": "LIVE",
+      "action": "./launch",
+      "accent": "volt"
+    },
+    {
+      "id": "tool-mx5mbmdb-kc1bc",
+      "title": "FUNDING RATE WATCH",
+      "description": "A dashboard that tracks funding-rate arbitrage opportunities",
+      "url": "https://0xtrvkc.github.io/funding-rate-watch/",
+      "tags": ["FUNDING RATE", "ARBITRAGE", "MONITOR"],
+      "filename": "project_10.run",
+      "status": "LIVE",
+      "action": "./launch",
+      "accent": "cyan"
+    },
+    {
       "id": "btc-mvrv-analytics",
-      "title": "BTC-MVRV Analytics",
-      "description": "Dynamic BTC analytics dashboard with MVRV ratio visualisation",
-      "url": "https://0xtrvkc.github.io/dynamic-btc-analytics-dashboard/",
+      "title": "BTC MONITORING DASHBOARD",
+      "description": "Dynamic BTC analytics dashboard with on-chain parameters visualization",
+      "url": "https://0xtrvkc.github.io/btc-monitoring-dashboard/#",
       "tags": ["BITCOIN", "ON-CHAIN", "ANALYTICS"],
-      "filename": "mvrv_analytics.run",
-      "status": "LIVE",
-      "action": "./launch",
-      "accent": "volt"
-    },
-    {
-      "id": "btc-mvrv-analytics-mobile",
-      "title": "BTC-MVRV Analytics (Mobile)",
-      "description": "Dynamic BTC analytics dashboard with MVRV ratio visualisation",
-      "url": "https://0xtrvkc.github.io/dynamic-btc-analytics-dashboard_mobile/",
-      "tags": ["BITCOIN", "ON-CHAIN", "ANALYTICS"],
-      "filename": "mvrv_analytics_m.run",
-      "status": "LIVE",
-      "action": "./launch",
-      "accent": "volt"
-    },
-    {
-      "id": "btc-dxy-analytics",
-      "title": "BTC-DXY Analytics",
-      "description": "Dynamic BTC analytics dashboard with DXY visualisation",
-      "url": "https://0xtrvkc.github.io/dynamic-btc-dxy-analytics-dashboard/",
-      "tags": ["BITCOIN", "DXY", "ANALYTICS"],
-      "filename": "dxy_analytics.run",
-      "status": "LIVE",
-      "action": "./launch",
-      "accent": "cyan"
-    },
-    {
-      "id": "btc-0dte-signal",
-      "title": "BTC 0DTE Signal",
-      "description": "Daily short-call premium income checklist & indicator suite",
-      "url": "https://0xtrvkc.github.io/BTC-Daily-Short-Call-Premium-Income-Checklist/",
-      "tags": ["OPTIONS", "0DTE", "SIGNAL"],
-      "filename": "0dte_signal.run",
-      "status": "BUILDING",
-      "action": "./beta",
-      "accent": "cyan"
-    },
-    {
-      "id": "btc-loan-analyzer",
-      "title": "BTC Loan Analyzer",
-      "description": "Model BTC-collateral loans: LTV, liquidation, and cash flow",
-      "url": "https://0xtrvkc.github.io/btcLoanAnalyzer/",
-      "tags": ["DEFI", "LENDING", "CALCULATOR"],
-      "filename": "loan_analyzer.run",
-      "status": "LIVE",
-      "action": "./launch",
-      "accent": "magenta"
-    },
-    {
-      "id": "gold-sd-visualizer",
-      "title": "Gold SD Visualizer (Under maintenance)",
-      "description": "Intraday OI standard deviation visualiser for Gold (OG|GC)",
-      "url": "https://0xtrvkc.github.io/Gold-OG-GC-intraday-oi-SD-Visualizer/",
-      "tags": ["GOLD", "OI", "STD-DEV"],
-      "filename": "gold_sd.run",
-      "status": "LIVE",
-      "action": "./launch",
-      "accent": "magenta"
-    },
-    {
-      "id": "gold-sd-visualizer-mobile",
-      "title": "Gold SD Visualizer (Mobile) (Under maintenance)",
-      "description": "Intraday OI standard deviation visualiser for Gold (OG|GC)",
-      "url": "https://0xtrvkc.github.io/Gold-OG-GC-intraday-oi-SD-Visualizer_mobile/",
-      "tags": ["GOLD", "OI", "STD-DEV"],
-      "filename": "gold_sd_m.run",
-      "status": "LIVE",
-      "action": "./launch",
-      "accent": "amber"
-    },
-    {
-      "id": "vol2vol-gold-db",
-      "title": "Vol2Vol Gold DB",
-      "description": "Volatility-to-volatility Gold (OG|GC) open interest database",
-      "url": "https://0xtrvkc.github.io/itd-oi-db/",
-      "tags": ["VOL", "DATABASE", "GOLD"],
-      "filename": "vol2vol_db.run",
-      "status": "LIVE",
-      "action": "./launch",
-      "accent": "amber"
-    },
-    {
-      "id": "pvd-vs-investment",
-      "title": "PVD vs Investment",
-      "description": "Comparing a provident fund with your investment growth",
-      "url": "https://0xtrvkc.github.io/pvd-vs-investment/",
-      "tags": ["COMPARING", "RETIREMENT", "FUTURE PLAN"],
-      "filename": "pvd_vs_invest.run",
-      "status": "LIVE",
-      "action": "./launch",
-      "accent": "volt"
-    },
-    {
-      "id": "btc-ema-cross-backtest",
-      "title": "BTC EMA Cross Backtest",
-      "description": "Dual-EMA crossover strategy on historical BTC/USD price data",
-      "url": "https://0xtrvkc.github.io/btcEmaCrossBacktest/",
-      "tags": ["BTC", "EMA", "BACKTEST"],
-      "filename": "btc_ema_backtest.run",
-      "status": "LIVE",
-      "action": "./launch",
-      "accent": "volt"
-    },
-    {
-      "id": "prop-challenge-sim",
-      "title": "Prop Challenge Sim",
-      "description": "Prop Challenge Pass-Probability Simulator",
-      "url": "https://0xtrvkc.github.io/prop_challenge_simulator/",
-      "tags": ["PROP", "CHALLENGE", "PROBABILITY"],
-      "filename": "prop_sim.run",
-      "status": "LIVE",
-      "action": "./launch",
-      "accent": "cyan"
-    },
-    {
-      "id": "fade",
-      "title": "FADE",
-      "description": "A cross-device clipboard that self-erases",
-      "url": "https://0xtrvkc.github.io/Fade-self-erasing-clipboard/",
-      "tags": ["CLIPBOARD", "SELF-ERASING", "CROSS-DEVICE"],
-      "filename": "fade.run",
+      "filename": "btc_analytics.run",
       "status": "LIVE",
       "action": "./launch",
       "accent": "cyan"
@@ -149,6 +61,61 @@ window.TRVKC_PORTFOLIO_DEFAULTS = {
       "status": "LIVE",
       "action": "./launch",
       "accent": "magenta"
+    },
+    {
+      "id": "btc-loan-analyzer",
+      "title": "BTC Loan Analyzer",
+      "description": "Model BTC-collateral loans: LTV, liquidation, and cash flow",
+      "url": "https://0xtrvkc.github.io/btcLoanAnalyzer/",
+      "tags": ["DEFI", "LENDING", "CALCULATOR"],
+      "filename": "loan_analyzer.run",
+      "status": "LIVE",
+      "action": "./launch",
+      "accent": "magenta"
+    },
+    {
+      "id": "btc-ema-cross-backtest",
+      "title": "BTC EMA Cross Backtest",
+      "description": "Dual-EMA crossover strategy on historical BTC/USD price data",
+      "url": "https://0xtrvkc.github.io/btcEmaCrossBacktest/",
+      "tags": ["BTC", "EMA", "BACKTEST"],
+      "filename": "btc_ema_backtest.run",
+      "status": "LIVE",
+      "action": "./launch",
+      "accent": "amber"
+    },
+    {
+      "id": "tool-mu19dnbh-g4zif",
+      "title": "BTC Grid Sandbox",
+      "description": "A browser-only BTC spot-grid backtester",
+      "url": "https://0xtrvkc.github.io/btc-grid-sandbox/",
+      "tags": ["BTC", "GRID", "SANDBOX"],
+      "filename": "grid.run",
+      "status": "LIVE",
+      "action": "./launch",
+      "accent": "amber"
+    },
+    {
+      "id": "prop-challenge-sim",
+      "title": "Prop Challenge Sim",
+      "description": "Prop Challenge Pass-Probability Simulator",
+      "url": "https://0xtrvkc.github.io/prop_challenge_simulator/",
+      "tags": ["PROP", "CHALLENGE", "PROBABILITY"],
+      "filename": "prop_sim.run",
+      "status": "LIVE",
+      "action": "./launch",
+      "accent": "volt"
+    },
+    {
+      "id": "fade",
+      "title": "FADE",
+      "description": "A cross-device clipboard that self-erases",
+      "url": "https://0xtrvkc.github.io/Fade-self-erasing-clipboard/",
+      "tags": ["CLIPBOARD", "SELF-ERASING", "CROSS-DEVICE"],
+      "filename": "fade.run",
+      "status": "LIVE",
+      "action": "./launch",
+      "accent": "volt"
     }
   ],
   "creative": [

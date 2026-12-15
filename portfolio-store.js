@@ -5,16 +5,37 @@
   const LEGACY_STORAGE_KEY = 'trvkc.portfolio.draft.v1';
   const SCHEMA_VERSION = 1;
   const ACCENTS = ['volt', 'cyan', 'magenta', 'amber'];
-  /* Tools that shipped with a screenshot in assets/previews/<id>.webp.
-     Data saved before the Image field existed has no "image" key, so these
-     ids get their screenshot back by default. An empty string means
-     "no image" (generated cover art). */
-  const BUNDLED_PREVIEWS = [
-    'btc-mvrv-analytics', 'btc-mvrv-analytics-mobile', 'btc-dxy-analytics',
-    'btc-0dte-signal', 'btc-loan-analyzer', 'gold-sd-visualizer',
-    'pvd-vs-investment', 'btc-ema-cross-backtest', 'prop-challenge-sim',
-    'btc-options-sandbox'
+  /* Screenshots bundled in assets/previews/, matched by the tool's link.
+     Data saved before a field existed has no key for it, so these defaults
+     apply; once the editor saves a tool, its own values win. */
+  const BUNDLED_PREVIEWS = {
+    '0xtrvkc.github.io/btc-monitoring-dashboard/': 'btc-monitoring-dashboard',
+    '0xtrvkc.github.io/btc-options-sandbox/': 'btc-options-sandbox',
+    'jarn-neow.vercel.app/': 'jarn-neow',
+    '0xtrvkc.github.io/dynamic-btc-analytics-dashboard/': 'btc-mvrv-analytics',
+    '0xtrvkc.github.io/dynamic-btc-analytics-dashboard_mobile/': 'btc-mvrv-analytics-mobile',
+    '0xtrvkc.github.io/dynamic-btc-dxy-analytics-dashboard/': 'btc-dxy-analytics',
+    '0xtrvkc.github.io/btc-daily-short-call-premium-income-checklist/': 'btc-0dte-signal',
+    '0xtrvkc.github.io/btcloananalyzer/': 'btc-loan-analyzer',
+    '0xtrvkc.github.io/gold-og-gc-intraday-oi-sd-visualizer/': 'gold-sd-visualizer',
+    '0xtrvkc.github.io/pvd-vs-investment/': 'pvd-vs-investment',
+    '0xtrvkc.github.io/btcemacrossbacktest/': 'btc-ema-cross-backtest',
+    '0xtrvkc.github.io/prop_challenge_simulator/': 'prop-challenge-sim'
+  };
+  const DEFAULT_FEATURED = [
+    '0xtrvkc.github.io/btc-monitoring-dashboard/',
+    '0xtrvkc.github.io/btc-options-sandbox/',
+    'jarn-neow.vercel.app/'
   ];
+
+  function linkKey(value) {
+    try {
+      const parsed = new URL(String(value || ''), window.location.href);
+      let path = parsed.pathname.toLowerCase();
+      if (!path.endsWith('/')) path += '/';
+      return parsed.host.toLowerCase() + path;
+    } catch (_) { return ''; }
+  }
 
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
@@ -61,8 +82,13 @@
     return '';
   }
 
-  function defaultImage(toolId) {
-    return BUNDLED_PREVIEWS.indexOf(toolId) >= 0 ? 'assets/previews/' + toolId + '.webp' : '';
+  function defaultImage(link) {
+    const file = BUNDLED_PREVIEWS[linkKey(link)];
+    return file ? 'assets/previews/' + file + '.webp' : '';
+  }
+
+  function has(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
   }
 
   function tags(value) {
@@ -92,17 +118,18 @@
 
     const tools = (Array.isArray(source.tools) ? source.tools : []).slice(0, 100).map(function (item, index) {
       const safe = item && typeof item === 'object' ? item : {};
-      const toolId = uniqueId(safe.id, 'tool', used, index);
+      const link = url(safe.url, '#');
       return {
-        id: toolId,
+        id: uniqueId(safe.id, 'tool', used, index),
         title: text(safe.title, 'Untitled project', 120),
         description: text(safe.description, 'No description yet', 320),
-        url: url(safe.url, '#'),
+        url: link,
         tags: tags(safe.tags),
         filename: text(safe.filename, 'project_' + (index + 1) + '.run', 100),
         status: text(safe.status, 'LIVE', 30).toUpperCase(),
         action: text(safe.action, './launch', 30),
-        image: Object.prototype.hasOwnProperty.call(safe, 'image') ? image(safe.image) : defaultImage(toolId),
+        image: has(safe, 'image') ? image(safe.image) : defaultImage(link),
+        featured: has(safe, 'featured') ? safe.featured === true : DEFAULT_FEATURED.indexOf(linkKey(link)) >= 0,
         accent: accentAt(index)
       };
     });

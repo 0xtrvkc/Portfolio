@@ -1001,6 +1001,9 @@
     .editor-field textarea { resize: vertical; min-height: 82px; }
     .editor-field input:focus, .editor-field textarea:focus, .editor-field select:focus { border-color: #d7ff69; }
     .editor-field small { color: var(--editor-dim); font-size: 0.54rem; line-height: 1.45; }
+    .editor-check label { display: flex; align-items: center; gap: 10px; color: var(--editor-copy); font-size: 0.66rem; letter-spacing: 0.08em; cursor: pointer; }
+    .editor-check input { width: 16px; height: 16px; accent-color: #d7ff69; margin: 0; }
+    .editor-item-star { color: #d7ff69; margin-left: 6px; font-size: 0.7em; }
     .editor-image-preview { position: relative; aspect-ratio: 16 / 10; max-width: 320px; border: 1px dashed var(--editor-line, #3a3a3a); border-radius: 6px; overflow: hidden; display: grid; place-items: center; background: rgba(255,255,255,0.03); }
     .editor-image-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .editor-image-preview span { color: var(--editor-dim); font-size: 0.54rem; letter-spacing: 0.1em; text-align: center; padding: 8px; }
@@ -1576,6 +1579,7 @@
             '<div class="editor-field" data-tool-field><label for="editDescription">Description</label><textarea id="editDescription" name="description" maxlength="320" required></textarea></div>',
             '<div class="editor-field" data-tool-field><label for="editTags">Tags</label><input id="editTags" name="tags" maxlength="240" placeholder="BTC, OPTIONS, RESEARCH"><small>Separate tags with commas. Normal mode uses the dots; Fun mode uses chips.</small></div>',
             '<div class="editor-field" data-tool-field><label for="editImage">Showcase image</label><input id="editImage" name="image" maxlength="1000" placeholder="assets/previews/my-tool.webp or https://…" autocomplete="off" spellcheck="false"><small>Shown in featured cards and the hover preview (16:10 works best, e.g. 960×600). Leave empty for generated chart art.</small><div class="editor-image-preview" id="editImagePreview" data-state="empty"><img alt="" hidden><span>NO IMAGE · GENERATED ART</span></div></div>',
+            '<div class="editor-field editor-check" data-tool-field><label for="editFeatured"><input id="editFeatured" name="featured" type="checkbox"> Show in Featured</label><small>The first 3 ticked projects (in list order) fill the big Featured cards. Empty slots are picked automatically.</small></div>',
             '<div class="editor-form-grid" data-tool-field>',
               '<div class="editor-field"><label for="editFilename">Fun filename</label><input id="editFilename" name="filename" maxlength="100" placeholder="project.run"></div>',
               '<div class="editor-field"><label for="editStatus">Fun status</label><input id="editStatus" name="status" maxlength="30" placeholder="LIVE"></div>',
@@ -1698,7 +1702,12 @@
       const line = makeElement('div', 'editor-item-line');
       const swatch = makeElement('span', 'editor-swatch');
       swatch.dataset.accent = item.accent;
-      line.append(swatch, makeElement('div', 'editor-item-title', item.title));
+      const itemTitle = makeElement('div', 'editor-item-title', item.title);
+      if (editorKind === 'tools' && item.featured) {
+        const star = makeElement('span', 'editor-item-star', '★ FEATURED');
+        itemTitle.append(star);
+      }
+      line.append(swatch, itemTitle);
       copy.append(line, makeElement('div', 'editor-item-sub', editorKind === 'tools' ? item.tags.join(' · ') : item.label + ' · ' + item.subtitle));
 
       const controls = makeElement('div', 'editor-item-controls');
@@ -1825,6 +1834,7 @@
     setValue('status', item && item.status || 'LIVE');
     setValue('action', item && item.action || './launch');
     setValue('image', item && item.image);
+    editorForm.elements.namedItem('featured').checked = !!(item && item.featured);
     updateImagePreview();
     setValue('subtitle', item && item.subtitle);
     setValue('platform', item && item.platform);
@@ -1926,7 +1936,8 @@
         filename: value('filename'),
         status: value('status'),
         action: value('action'),
-        image: value('image')
+        image: value('image'),
+        featured: editorForm.elements.namedItem('featured').checked
       };
     } else {
       item = {

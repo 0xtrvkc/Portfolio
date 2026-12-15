@@ -300,18 +300,25 @@
     /* ── Featured ───────────────────────────────────────────────── */
     var featuredSection = $('#featured');
     var featuredList = $('#featured-list');
+    /* Projects ticked "Featured" in the editor come first, in list order
+       (up to 3). Any empty slots are filled automatically: one per category,
+       preferring live tools that have a showcase image. */
     function pickFeatured(tools) {
+      var picks = tools.filter(function (t) { return t.featured === true; }).slice(0, 3);
       var pool = tools.filter(function (t) {
-        return !/mobile/i.test(t.title) && !/maint/i.test(t.title + ' ' + t.status);
+        return picks.indexOf(t) < 0 && !/mobile/i.test(t.title) && !/maint/i.test(t.title + ' ' + t.status);
       });
-      var picks = [];
-      ['bitcoin', 'options', 'utilities', 'gold'].forEach(function (cat) {
-        if (picks.length >= 3) return;
-        var inCat = pool.filter(function (t) { return catOf(t) === cat; });
-        var best = inCat.filter(function (t) { return imageOf(t) && String(t.status).toUpperCase() === 'LIVE'; })[0]
-          || inCat.filter(function (t) { return imageOf(t); })[0]
-          || inCat[0];
-        if (best) picks.push(best);
+      var cats = ['bitcoin', 'options', 'utilities', 'gold'];
+      [true, false].forEach(function (newCategoryOnly) {
+        cats.forEach(function (cat) {
+          if (picks.length >= 3) return;
+          if (newCategoryOnly && picks.some(function (p) { return catOf(p) === cat; })) return;
+          var inCat = pool.filter(function (t) { return catOf(t) === cat && picks.indexOf(t) < 0; });
+          var best = inCat.filter(function (t) { return imageOf(t) && String(t.status).toUpperCase() === 'LIVE'; })[0]
+            || inCat.filter(function (t) { return imageOf(t); })[0]
+            || inCat[0];
+          if (best) picks.push(best);
+        });
       });
       return picks;
     }
