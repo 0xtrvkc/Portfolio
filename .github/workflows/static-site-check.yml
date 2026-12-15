@@ -42,6 +42,9 @@ jobs:
               Path('icons/icon-192.png'),
               Path('icons/icon-512.png'),
               Path('normal-enhance.js'),
+              Path('fun-enhance.js'),
+              Path('fun-enhance.css'),
+              Path('assets/fun/nerd.webp'),
           ]
 
           missing = [str(path) for path in required if not path.is_file()]
@@ -139,6 +142,7 @@ jobs:
           node --check portfolio-store.js
           node --check firebase-sync.js
           node --check normal-enhance.js
+          node --check fun-enhance.js
 
           node <<'NODE'
           const fs = require('fs');
@@ -182,7 +186,7 @@ jobs:
           const literal = html.slice(funStart + funMarker.length, funEnd);
           const funHtml = new Function('return `' + literal + '`;')();
           const scriptStart = funHtml.lastIndexOf('<script>');
-          const scriptEnd = funHtml.lastIndexOf('</script>');
+          const scriptEnd = funHtml.indexOf('</script>', scriptStart);
           if (scriptStart < 0 || scriptEnd <= scriptStart) throw new Error('Fun-mode inline script not found');
           new Function(funHtml.slice(scriptStart + '<script>'.length, scriptEnd));
 

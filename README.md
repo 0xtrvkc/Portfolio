@@ -17,7 +17,15 @@ The portfolio has two personalities in one `index.html`:
 
 Both personalities render from one normalized content model. `portfolio-data.js` provides the repository fallback, while Cloud Firestore is the live source of truth. Changes made with the hidden editor are reflected in Normal and Fun mode without duplicate editing and persist across browsers and devices.
 
-The Normal-mode toggle keeps its repeating button joke. Clicking it starts a six-second transition: four seconds of blue Linux-style terminal code typing beside a blinking cursor, accelerating for the first 2.5 seconds, followed by two seconds of Fun Mode color panels, a readable high-contrast title, a growing ring, and a brief volt flash before the existing Fun Mode loads. The terminal text is theatrical and runs no commands.
+The Normal-mode toggle keeps its repeating button joke. Clicking it starts a short "uplink" HUD (about 2.5 seconds: a neon percentage readout, a ticking progress bar and a theatrical log) before Fun mode loads and dissolves in through animated noise.
+
+Fun mode (`fun-enhance.js` and `fun-enhance.css` layer on top of the embedded page) adds:
+
+- a glass neon-tube **TRVKC** sign that buzzes on at load, with one flickering letter
+- beat sync: the synthesised music sends a beat event, and the sign, cards, aurora and footer pulse with it
+- holographic trading cards with a rainbow foil that follows the cursor and a rarity badge (featured = legendary, live = rare, in progress = common); on phones the cards become a swipeable cover-flow deck
+- Fluent 3D emoji for the avatar, its glitch faces and the party props
+- a giant dot-matrix TRVKC footer that ripples under the cursor or finger
 
 ## Featured tools
 
@@ -52,6 +60,9 @@ The Normal-mode toggle keeps its repeating button joke. Clicking it starts a six
 - Background patterns adapted from [Pattern Craft](https://github.com/megh-bari/pattern-craft) (MIT)
 - Plain WebGL for the hero dot field; Google Fonts only in Fun mode
 - Canvas / DOM-based visual effects in fun mode
+- Fun mode neon sign and dot-matrix footer adapted from [ThreeUI](https://github.com/MengTo/threeui) shaders "Glassblown Neon", "Epilude footer" and "Uplink loader" (MIT)
+- Holographic card foil and noise-dissolve reveal ideas from [SmoothUI](https://github.com/educlopez/smoothui) (MIT)
+- [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D set in `assets/fun/` (MIT, Microsoft)
 - Firebase Authentication with Google sign-in
 - Cloud Firestore for global portfolio content and real-time sync
 - Web app manifest with 192×192 and 512×512 icons

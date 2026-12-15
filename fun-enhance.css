@@ -1,0 +1,112 @@
+/* Fun mode visual layer: neon sign, holographic trading cards, phone card deck,
+   noise-dissolve reveal, dot-matrix footer and Fluent 3D emoji.
+   Techniques adapted from ThreeUI (MIT) and SmoothUI (MIT); emoji are Fluent Emoji (MIT, Microsoft). */
+
+/* ── Reveal: covers the page until fun-enhance.js dissolves it (or after 4 s if it never runs). ── */
+.fun-reveal {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483000;
+  background: #05060a; pointer-events: none;
+  animation: fun-reveal-fallback 0s linear 4s forwards;
+}
+.fun-reveal.running { animation: none; background: transparent; }
+@keyframes fun-reveal-fallback { to { visibility: hidden; } }
+
+/* ── Neon sign ── */
+.wordmark.neon { display: block; width: min(94vw, 760px); margin: 6px auto 0; aspect-ratio: 3 / 1; color: transparent; text-shadow: none; font-size: 0; line-height: 0; }
+.wordmark.neon::before, .wordmark.neon::after { content: none; display: none; }
+.wordmark.neon:hover { color: transparent; text-shadow: none; }
+.wordmark .neon-sign {
+  display: block; width: 100%; height: 100%;
+  /* The glow spills wide: fade it out before the canvas edge so no box shows. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(transparent 0, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-composite: intersect;
+}
+.wordmark.neon .wm-text {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+@media (max-width: 640px) { .wordmark.neon { width: 100%; margin-top: 2px; } }
+
+/* ── Fluent 3D emoji ── */
+.profile-emoji .fe3d { display: block; width: 1.25em; height: 1.25em; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.party-hat .fe3d { display: block; width: 1.1em; height: 1.1em; }
+
+/* ── Holographic trading cards ── */
+.card .holo {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  mix-blend-mode: color-dodge; opacity: .08; transition: opacity .35s;
+  background:
+    radial-gradient(farthest-corner circle at var(--hx,50%) var(--hy,50%), rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 38%),
+    repeating-linear-gradient(118deg,
+      hsla(320,100%,62%,0) 0%, hsla(320,100%,62%,.55) 4%, hsla(200,100%,60%,.55) 8%,
+      hsla(90,100%,60%,.55) 12%, hsla(45,100%,60%,.5) 16%, hsla(320,100%,62%,0) 20%);
+  background-size: 100% 100%, 300% 300%;
+  background-position: center, calc(var(--hx,50%) * 1.6) calc(var(--hy,50%) * 1.6);
+}
+.card .holo::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: .35;
+  background-image: radial-gradient(rgba(255,255,255,.9) .6px, transparent 1.2px);
+  background-size: 7px 7px; mix-blend-mode: overlay;
+}
+.card:hover .holo, .card.fx-hot .holo, .card.fx-touching .holo { opacity: .5; }
+.card[data-rarity="legendary"] .holo { opacity: .17; }
+.card[data-rarity="legendary"]:hover .holo, .card[data-rarity="legendary"].fx-hot .holo { opacity: .7; }
+.card[data-rarity="common"] .holo { opacity: .03; }
+.card[data-rarity="legendary"] {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    conic-gradient(from var(--foil-a, 0deg), var(--volt), var(--cyan), var(--magenta), var(--amber), var(--volt)) border-box;
+  border-width: 1.5px; border-style: solid;
+  animation: foil-spin 6s linear infinite;
+}
+@property --foil-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes foil-spin { to { --foil-a: 360deg; } }
+.card[data-rarity="legendary"].fx-visible { animation: card-drift var(--float-time,5s) ease-in-out var(--float-delay,0s) infinite, foil-spin 6s linear infinite; }
+
+.card .rarity {
+  display: inline-block; margin-bottom: 8px; padding: 3px 8px; border-radius: 999px;
+  font: 700 .66rem/1.3 var(--mono); letter-spacing: .1em;
+  color: var(--void); background: var(--accent, var(--volt));
+}
+.card[data-rarity="legendary"] .rarity {
+  background: linear-gradient(100deg, var(--amber), #fff3b0 35%, var(--magenta) 65%, var(--cyan));
+  background-size: 220% 100%; animation: rarity-shine 3.2s linear infinite;
+  box-shadow: 0 0 14px -2px rgba(255,180,61,.7);
+}
+.card[data-rarity="common"] .rarity { color: var(--dim); background: rgba(234,242,255,.08); }
+@keyframes rarity-shine { to { background-position: -220% 0; } }
+.card .card-idx { float: right; }
+
+/* Phones without hover: the foil drifts on its own. */
+@media (hover: none) {
+  .card .holo { animation: foil-drift 7s ease-in-out infinite alternate; }
+  @keyframes foil-drift { from { background-position: center, 0% 0%; } to { background-position: center, 160% 160%; } }
+}
+
+/* ── Phone card deck: horizontal swipe with a cover-flow tilt ── */
+.procs.deck {
+  display: flex; flex-direction: row; gap: 14px; overflow-x: auto; overflow-y: visible;
+  scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: 14px 8vw 22px; perspective: 900px; overscroll-behavior-x: contain;
+}
+.procs.deck::-webkit-scrollbar { display: none; }
+.procs.deck > .card {
+  flex: 0 0 84vw; max-width: 380px; scroll-snap-align: center; scroll-snap-stop: always;
+  rotate: y calc(var(--deck, 0) * -24deg);
+  opacity: var(--deck-o, 1);
+  transform-origin: center;
+}
+.procs.deck > .card .card-body { min-height: 172px; }
+.deck-meter { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0 6px; font: 600 .72rem/1 var(--mono); color: var(--dim); letter-spacing: .1em; }
+.deck-meter i { display: block; width: 6px; height: 6px; border-radius: 50%; background: rgba(234,242,255,.18); transition: width .25s, background .25s; }
+.deck-meter i.on { width: 18px; border-radius: 4px; background: var(--volt); box-shadow: 0 0 10px var(--volt); }
+.deck-meter span { margin-left: 8px; }
+
+/* ── Dot-matrix footer ── */
+.dot-footer { position: relative; width: 100%; margin: 56px auto 0; aspect-ratio: 3.4 / 1; cursor: crosshair; }
+.dot-footer canvas { display: block; width: 100%; height: 100%; }
+@media (max-width: 640px) { .dot-footer { margin-top: 36px; } }
