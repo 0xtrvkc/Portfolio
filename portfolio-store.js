@@ -22,6 +22,12 @@
     '0xtrvkc.github.io/btcemacrossbacktest/': 'btc-ema-cross-backtest',
     '0xtrvkc.github.io/prop_challenge_simulator/': 'prop-challenge-sim'
   };
+  /* Pages that show a project better than its main link does, used by
+     the live showcase when the editor hasn't set a preview link. */
+  const DEFAULT_PREVIEW_LINKS = {
+    'jarn-neow.vercel.app/': 'https://jarn-neow.vercel.app/landing.html'
+  };
+  const SHOWCASE_MODES = ['live', 'image', 'art'];
   const DEFAULT_FEATURED = [
     '0xtrvkc.github.io/btc-monitoring-dashboard/',
     '0xtrvkc.github.io/btc-options-sandbox/',
@@ -87,6 +93,17 @@
     return file ? 'assets/previews/' + file + '.webp' : '';
   }
 
+  /* Optional http(s) link to show in the live showcase instead of url. */
+  function previewLink(value) {
+    const candidate = String(value == null ? '' : value).trim().slice(0, 1000);
+    if (!candidate) return '';
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href;
+    } catch (_) {}
+    return '';
+  }
+
   function has(obj, key) {
     return Object.prototype.hasOwnProperty.call(obj, key);
   }
@@ -128,6 +145,8 @@
         filename: text(safe.filename, 'project_' + (index + 1) + '.run', 100),
         status: text(safe.status, 'LIVE', 30).toUpperCase(),
         action: text(safe.action, './launch', 30),
+        showcase: SHOWCASE_MODES.indexOf(safe.showcase) >= 0 ? safe.showcase : 'live',
+        previewUrl: has(safe, 'previewUrl') ? previewLink(safe.previewUrl) : (DEFAULT_PREVIEW_LINKS[linkKey(link)] || ''),
         image: has(safe, 'image') ? image(safe.image) : defaultImage(link),
         featured: has(safe, 'featured') ? safe.featured === true : DEFAULT_FEATURED.indexOf(linkKey(link)) >= 0,
         accent: accentAt(index)
@@ -210,6 +229,7 @@
     hasDraft: hasDraft,
     normalize: normalize,
     normalizeImage: image,
+    normalizePreviewLink: previewLink,
     publishSource: publishSource,
     reset: reset,
     save: save,

@@ -12,7 +12,7 @@ This repo is intentionally simple: a static GitHub Pages site with no framework,
 
 The portfolio has two personalities in one `index.html`:
 
-- **Normal mode** — an editorial "inky paper" layout: a WebGL dot-field hero, featured tools with live screenshots, a filterable index with a cursor-trailing preview, and a light/dark Flexoki theme
+- **Normal mode** — an editorial "inky paper" layout: a WebGL dot-field hero, featured tools shown as live, shrunk-down copies of each site, a filterable index with a cursor-trailing preview, and a light/dark Flexoki theme
 - **Fun mode** — an embedded high-energy alternate UI with interactive effects and animation
 
 Both personalities render from one normalized content model. `portfolio-data.js` provides the repository fallback, while Cloud Firestore is the live source of truth. Changes made with the hidden editor are reflected in Normal and Fun mode without duplicate editing and persist across browsers and devices.
@@ -71,7 +71,7 @@ No Node.js runtime, npm dependencies, framework, or compilation step is required
 │   ├── icon-192.png
 │   └── icon-512.png
 ├── assets/
-│   └── previews/        # WebP screenshots; set per tool via the editor's Showcase image field
+│   └── previews/        # WebP fallbacks; each tool's Showcase (live page / image / art) is set in the editor
 ├── fonts/               # self-hosted woff2 + licences
 ├── vendor/              # spectral.min.js, morphicons.iife.js
 ├── index.html

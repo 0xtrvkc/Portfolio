@@ -22,6 +22,26 @@
   function imageOf(item) {
     return item && typeof item.image === 'string' ? item.image.trim() : '';
   }
+  /* Sites that refuse to be shown inside another page (or need a login).
+     Their cards fall back to the image, then to generated art. */
+  var NO_FRAME = /(^|\.)(myfxbook|instagram|facebook|x|twitter|tradingview|youtube|google|linkedin|tiktok)\.com$/i;
+  var LIVE_W = 1440; // width the live page is rendered at before shrinking
+  function liveSrc(item) {
+    if (!item || (item.showcase || 'live') !== 'live') return '';
+    try {
+      var u = new URL(item.previewUrl || item.url, location.href);
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+      if (NO_FRAME.test(u.hostname)) return '';
+      if (u.origin === location.origin && u.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '')) return '';
+      return u.href;
+    } catch (e) { return ''; }
+  }
+  function stillImageOf(item) {
+    return item && item.showcase !== 'art' ? imageOf(item) : '';
+  }
+  function hasShowcase(item) {
+    return !!(liveSrc(item) || stillImageOf(item));
+  }
   var CATS = ['bitcoin', 'gold', 'options', 'utilities'];
   var CAT_LABEL = { bitcoin: 'Bitcoin', gold: 'Gold', options: 'Options', utilities: 'Utilities' };
   var ARROW_UP_RIGHT = 'M7 17 17 7M7 7h10v10';
@@ -220,8 +240,81 @@
       artCanvases = artCanvases.filter(function (c) { return c.isConnected; });
       artCanvases.forEach(drawArt);
     }
+    /* ── Live showcase: the real page, shrunk, not clickable ──────── */
+    var liveBoxes = [];
+    var liveIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { setLiveActive(en.target, en.isIntersecting); });
+    }, { rootMargin: '200px 0px' }) : null;
+    var liveRO = 'ResizeObserver' in window ? new ResizeObserver(function (entries) {
+      entries.forEach(function (en) { fitLive(en.target); });
+    }) : null;
+    if (liveIO) observers.push(liveIO);
+    if (liveRO) observers.push(liveRO);
+    function fitLive(box) {
+      var fr = box.__frame;
+      var w = box.clientWidth, h = box.clientHeight;
+      if (!fr || !w || !h) return;
+      var k = w / LIVE_W;
+      fr.style.width = LIVE_W + 'px';
+      fr.style.height = Math.ceil(h / k) + 'px';
+      fr.style.transform = 'scale(' + k + ')';
+    }
+    function setLiveActive(box, active) {
+      var fr = box.__frame;
+      if (!fr) return;
+      clearTimeout(box.__unload);
+      if (active) {
+        if (!fr.getAttribute('src')) {
+          box.classList.remove('ready');
+          fr.setAttribute('src', fr.__src);
+        }
+      } else if (fr.getAttribute('src')) {
+        // Off screen for a while: unload so the tool stops using CPU and data.
+        box.__unload = setTimeout(function () {
+          fr.removeAttribute('src');
+          box.classList.remove('ready');
+        }, 20000);
+        timers.push(box.__unload);
+      }
+    }
+    function liveFrame(item, src) {
+      var box = el('div', 'live-shot');
+      box.append(artFor(item));
+      var fr = el('iframe');
+      fr.__src = src;
+      fr.title = '';
+      fr.tabIndex = -1;
+      fr.setAttribute('aria-hidden', 'true');
+      fr.setAttribute('scrolling', 'no');
+      fr.setAttribute('referrerpolicy', 'no-referrer');
+      // No popups, no navigating this page, no dialogs: only the tool itself runs.
+      fr.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      fr.addEventListener('load', function () {
+        if (!fr.getAttribute('src')) return;
+        setTimeout(function () { if (fr.getAttribute('src')) box.classList.add('ready'); }, 700);
+      });
+      box.__frame = fr;
+      box.append(fr, el('span', 'live-badge', 'LIVE'));
+      liveBoxes.push(box);
+      if (liveRO) liveRO.observe(box);
+      if (liveIO) liveIO.observe(box);
+      else fr.setAttribute('src', src);
+      requestAnimationFrame(function () { fitLive(box); });
+      return box;
+    }
+    function dropLive(node) {
+      if (!node || !node.__frame) return;
+      clearTimeout(node.__unload);
+      if (liveIO) liveIO.unobserve(node);
+      if (liveRO) liveRO.unobserve(node);
+      node.__frame.removeAttribute('src');
+      liveBoxes = liveBoxes.filter(function (b) { return b !== node; });
+    }
+
     function mediaFor(item) {
-      var src = imageOf(item);
+      var live = liveSrc(item);
+      if (live) return liveFrame(item, live);
+      var src = stillImageOf(item);
       if (src) {
         var img = el('img');
         img.addEventListener('error', function () {
@@ -315,8 +408,8 @@
           if (picks.length >= 3) return;
           if (newCategoryOnly && picks.some(function (p) { return catOf(p) === cat; })) return;
           var inCat = pool.filter(function (t) { return catOf(t) === cat && picks.indexOf(t) < 0; });
-          var best = inCat.filter(function (t) { return imageOf(t) && String(t.status).toUpperCase() === 'LIVE'; })[0]
-            || inCat.filter(function (t) { return imageOf(t); })[0]
+          var best = inCat.filter(function (t) { return hasShowcase(t) && String(t.status).toUpperCase() === 'LIVE'; })[0]
+            || inCat.filter(function (t) { return hasShowcase(t); })[0]
             || inCat[0];
           if (best) picks.push(best);
         });
@@ -347,6 +440,7 @@
       var picks = pickFeatured(tools);
       if (picks.length < 2) { featuredSection.hidden = true; return; }
       featuredSection.hidden = false;
+      $$('.live-shot', featuredList).forEach(dropLive);
       featuredList.replaceChildren.apply(featuredList, picks.map(function (t, i) {
         var node = makeFeature(t, tools.indexOf(t) + 1);
         reveal(node, i + 1);
@@ -431,6 +525,7 @@
     var peekMedia = $('#peekMedia');
     var peekUrl = $('#peekUrl');
     var mediaCache = {};
+    var peekOrder = [];
     var peekState = { on: false, x: -999, y: -999, tx: -999, ty: -999, vx: 0, rot: 0, id: null };
     function itemById(id) {
       var tools = data().tools || [];
@@ -460,9 +555,23 @@
       if (!item) return;
       if (peekState.id !== id) {
         peekState.id = id;
-        var key = id + '|' + imageOf(item);
-        if (!mediaCache[key] || mediaCache[key].__failed) mediaCache[key] = mediaFor(item);
-        peekMedia.replaceChildren(mediaCache[key]);
+        var key = [id, item.showcase, liveSrc(item), stillImageOf(item)].join('|');
+        var node = mediaCache[key];
+        if (!node || node.__failed) {
+          node = mediaCache[key] = mediaFor(item);
+          peekMedia.append(node);
+        }
+        // Keep recent previews loaded (hidden) so hovering back is instant;
+        // only the last few stay, to limit how many live pages run at once.
+        peekOrder = peekOrder.filter(function (k) { return k !== key; });
+        peekOrder.push(key);
+        while (peekOrder.length > 4) {
+          var oldKey = peekOrder.shift();
+          var oldNode = mediaCache[oldKey];
+          delete mediaCache[oldKey];
+          if (oldNode) { dropLive(oldNode); oldNode.remove(); }
+        }
+        Array.prototype.forEach.call(peekMedia.children, function (c) { c.classList.toggle('peek-off', c !== node); });
         peekUrl.textContent = hostPath(item.url);
       }
       peekTarget(e);
@@ -521,7 +630,10 @@
       renderFilters(tools);
       renderMarquee(tools);
       decorateRows();
+      Object.keys(mediaCache).forEach(function (k) { dropLive(mediaCache[k]); });
       mediaCache = {};
+      peekOrder = [];
+      if (peekMedia) peekMedia.replaceChildren();
       peekState.id = null;
     }
     on(window, 'trvkc:normal-rendered', renderAll);

@@ -599,6 +599,35 @@
       transform: scale(1.001); transition: transform 1.2s var(--ease-out), filter .4s;
     }
     .feature:hover .feature-shot img, .feature:hover .feature-shot canvas { transform: scale(1.06); }
+    /* Live showcase: the real page rendered at 1440px wide, then shrunk.
+       Generated art sits underneath until the page has loaded. */
+    .live-shot { position: relative; overflow: hidden; background: var(--paper-3); }
+    .feature-shot .live-shot { height: calc(100% - 26px); }
+    .peek-media .live-shot { height: 100%; }
+    .live-shot canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .6s; }
+    .feature-shot .live-shot canvas { height: 100%; }
+    .live-shot iframe {
+      position: absolute; left: 0; top: 0; border: 0; display: block;
+      transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+      background: #fff; color-scheme: normal;
+    }
+    .live-shot.ready iframe { opacity: 1; }
+    .live-shot.ready canvas { opacity: 0; }
+    .live-badge {
+      position: absolute; right: 8px; bottom: 8px; z-index: 1;
+      font: 10px/1 var(--mono); letter-spacing: .12em; color: var(--ink-dim);
+      background: color-mix(in oklab, var(--paper) 88%, transparent); border: 1px solid var(--rule);
+      padding: 4px 7px 4px 18px; border-radius: 999px; opacity: 0; transition: opacity .4s;
+    }
+    .live-badge::before {
+      content: ''; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px;
+      border-radius: 50%; background: var(--c-utilities); animation: live-pulse 1.6s ease-in-out infinite;
+    }
+    .live-shot.ready .live-badge { opacity: 1; }
+    @keyframes live-pulse { 50% { opacity: .25; } }
+    .peek-media { position: relative; }
+    .peek-media > * { position: absolute; inset: 0; }
+    .peek-media > .peek-off { visibility: hidden; }
     .feature-body { padding: 18px 20px 20px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 14px; flex: 1; }
     .feature-meta { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font: 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); }
     .feature-meta .chip { color: var(--cat); }
@@ -1006,6 +1035,8 @@
     .editor-item-star { color: #d7ff69; margin-left: 6px; font-size: 0.7em; }
     .editor-image-preview { position: relative; aspect-ratio: 16 / 10; max-width: 320px; border: 1px dashed var(--editor-line, #3a3a3a); border-radius: 6px; overflow: hidden; display: grid; place-items: center; background: rgba(255,255,255,0.03); }
     .editor-image-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .editor-image-preview iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
+    .editor-field[hidden] { display: none; }
     .editor-image-preview span { color: var(--editor-dim); font-size: 0.54rem; letter-spacing: 0.1em; text-align: center; padding: 8px; }
     .editor-image-preview[data-state="ok"] { border-style: solid; }
     .editor-image-preview[data-state="ok"] span { display: none; }
@@ -1568,7 +1599,10 @@
             '<div class="editor-field"><label for="editUrl">Link</label><input id="editUrl" name="url" type="url" maxlength="1000" placeholder="https://…" required></div>',
             '<div class="editor-field" data-tool-field><label for="editDescription">Description</label><textarea id="editDescription" name="description" maxlength="320" required></textarea></div>',
             '<div class="editor-field" data-tool-field><label for="editTags">Tags</label><input id="editTags" name="tags" maxlength="240" placeholder="BTC, OPTIONS, RESEARCH"><small>Separate tags with commas. Normal mode uses the dots; Fun mode uses chips.</small></div>',
-            '<div class="editor-field" data-tool-field><label for="editImage">Showcase image</label><input id="editImage" name="image" maxlength="1000" placeholder="assets/previews/my-tool.webp or https://…" autocomplete="off" spellcheck="false"><small>Shown in featured cards and the hover preview (16:10 works best, e.g. 960×600). Leave empty for generated chart art.</small><div class="editor-image-preview" id="editImagePreview" data-state="empty"><img alt="" hidden><span>NO IMAGE · GENERATED ART</span></div></div>',
+            '<div class="editor-field" data-tool-field><label for="editShowcase">Showcase</label><select id="editShowcase" name="showcase"><option value="live">Live page: the real site, shrunk</option><option value="image">Image</option><option value="art">Generated art</option></select><small>What the featured card and the hover preview show.</small></div>',
+            '<div class="editor-field" data-tool-field data-showcase="live"><label for="editPreviewUrl">Preview link (optional)</label><input id="editPreviewUrl" name="previewUrl" maxlength="1000" placeholder="Leave empty to show the project link" autocomplete="off" spellcheck="false"><small>Use this when another page shows the project better, e.g. a landing page. Sites that block embedding (Myfxbook, Instagram…) show the image or generated art instead.</small></div>',
+            '<div class="editor-field" data-tool-field data-showcase="image"><label for="editImage">Image</label><input id="editImage" name="image" maxlength="1000" placeholder="assets/previews/my-tool.webp or https://…" autocomplete="off" spellcheck="false"><small>16:10 works best, e.g. 960×600. Leave empty for generated chart art. Also used when a live page can\'t be shown.</small></div>',
+            '<div class="editor-field" data-tool-field><div class="editor-image-preview" id="editImagePreview" data-state="empty"><img alt="" hidden><iframe title="" tabindex="-1" aria-hidden="true" scrolling="no" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin" hidden></iframe><span>NO IMAGE · GENERATED ART</span></div></div>',
             '<div class="editor-field editor-check" data-tool-field><label for="editFeatured"><input id="editFeatured" name="featured" type="checkbox"> Show in Featured</label><small>The first 3 ticked projects (in list order) fill the big Featured cards. Empty slots are picked automatically.</small></div>',
             '<div class="editor-form-grid" data-tool-field>',
               '<div class="editor-field"><label for="editFilename">Fun filename</label><input id="editFilename" name="filename" maxlength="100" placeholder="project.run"></div>',
@@ -1771,30 +1805,62 @@
     if (field) field.value = nextValue == null ? '' : nextValue;
   }
 
+  /* Mirrors normal-enhance.js: sites that refuse to be embedded. */
+  const NO_FRAME_HOSTS = /(^|\.)(myfxbook|instagram|facebook|x|twitter|tradingview|youtube|google|linkedin|tiktok)\.com$/i;
+
   function updateImagePreview() {
     const box = editor.querySelector('#editImagePreview');
-    const field = editorForm.elements.namedItem('image');
-    if (!box || !field) return;
+    if (!box) return;
     const img = box.querySelector('img');
+    const frame = box.querySelector('iframe');
     const label = box.querySelector('span');
     const store = window.TRVKCPortfolio;
-    const raw = field.value.trim();
-    const src = store && store.normalizeImage ? store.normalizeImage(raw) : raw;
+    const mode = value('showcase') || 'live';
+    editor.querySelectorAll('[data-showcase]').forEach(function (node) {
+      node.hidden = editorKind !== 'tools' || node.dataset.showcase !== mode;
+    });
     img.onload = img.onerror = null;
-    if (!raw) {
-      img.hidden = true; img.removeAttribute('src');
-      box.dataset.state = 'empty'; label.textContent = 'NO IMAGE · GENERATED ART';
-      return;
+    img.hidden = true;
+    function setState(state, text) { box.dataset.state = state; label.textContent = text; }
+    function stopFrame() { frame.hidden = true; if (frame.getAttribute('src')) frame.removeAttribute('src'); }
+    function showImage(raw, fallbackNote) {
+      const src = store && store.normalizeImage ? store.normalizeImage(raw) : raw;
+      if (!raw) return setState('empty', fallbackNote || 'NO IMAGE · GENERATED ART');
+      if (!src) return setState('error', 'USE A PATH LIKE assets/previews/x.webp OR AN https:// LINK');
+      setState('loading', 'LOADING…');
+      img.onload = function () { box.dataset.state = 'ok'; img.hidden = false; };
+      img.onerror = function () { setState('error', 'IMAGE NOT FOUND · WILL USE GENERATED ART'); };
+      img.src = src;
     }
-    if (!src) {
-      img.hidden = true; img.removeAttribute('src');
-      box.dataset.state = 'error'; label.textContent = 'USE A PATH LIKE assets/previews/x.webp OR AN https:// LINK';
-      return;
+
+    if (mode === 'art') { stopFrame(); return setState('empty', 'GENERATED ART'); }
+    if (mode === 'image') { stopFrame(); return showImage(value('image')); }
+
+    // Live page
+    const rawLink = value('previewUrl') || value('url');
+    let link = '';
+    try {
+      const parsed = new URL(rawLink);
+      if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && !NO_FRAME_HOSTS.test(parsed.hostname)) link = parsed.href;
+      else if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        stopFrame();
+        return showImage(value('image'), 'THIS SITE BLOCKS EMBEDDING · GENERATED ART');
+      }
+    } catch (_) {}
+    if (value('previewUrl') && !(store && store.normalizePreviewLink && store.normalizePreviewLink(value('previewUrl')))) {
+      stopFrame();
+      return setState('error', 'PREVIEW LINK MUST START WITH https://');
     }
-    box.dataset.state = 'loading'; label.textContent = 'LOADING…';
-    img.onload = function () { box.dataset.state = 'ok'; img.hidden = false; };
-    img.onerror = function () { box.dataset.state = 'error'; img.hidden = true; label.textContent = 'IMAGE NOT FOUND · WILL USE GENERATED ART'; };
-    img.src = src;
+    if (!link) { stopFrame(); return setState('empty', 'ADD A LINK TO SEE THE LIVE PAGE'); }
+    const scale = (box.clientWidth || 320) / 1440;
+    frame.style.transform = 'scale(' + scale + ')';
+    frame.style.height = Math.ceil((box.clientHeight || 200) / scale) + 'px';
+    if (frame.getAttribute('src') !== link) {
+      setState('loading', 'LOADING LIVE PAGE…');
+      frame.onload = function () { if (frame.getAttribute('src')) setState('ok', ''); };
+      frame.setAttribute('src', link);
+    }
+    frame.hidden = false;
   }
 
   function generatedId(prefix) {
@@ -1824,6 +1890,8 @@
     setValue('status', item && item.status || 'LIVE');
     setValue('action', item && item.action || './launch');
     setValue('image', item && item.image);
+    setValue('showcase', item && item.showcase || 'live');
+    setValue('previewUrl', item && item.previewUrl);
     editorForm.elements.namedItem('featured').checked = !!(item && item.featured);
     updateImagePreview();
     setValue('subtitle', item && item.subtitle);
@@ -1838,6 +1906,8 @@
   }
 
   function closeEditorForm() {
+    const previewFrame = editor.querySelector('#editImagePreview iframe');
+    if (previewFrame && previewFrame.getAttribute('src')) previewFrame.removeAttribute('src');
     editorFormView.hidden = true;
     editorListView.hidden = false;
     editorForm.reset();
@@ -1904,10 +1974,13 @@
   }
 
   let imagePreviewTimer = 0;
-  editorForm.elements.namedItem('image').addEventListener('input', function () {
-    clearTimeout(imagePreviewTimer);
-    imagePreviewTimer = setTimeout(updateImagePreview, 250);
+  ['image', 'previewUrl', 'url'].forEach(function (name) {
+    editorForm.elements.namedItem(name).addEventListener('input', function () {
+      clearTimeout(imagePreviewTimer);
+      imagePreviewTimer = setTimeout(updateImagePreview, 500);
+    });
   });
+  editorForm.elements.namedItem('showcase').addEventListener('change', updateImagePreview);
 
   editorForm.addEventListener('submit', function (event) {
     event.preventDefault();
@@ -1927,6 +2000,8 @@
         status: value('status'),
         action: value('action'),
         image: value('image'),
+        showcase: value('showcase') || 'live',
+        previewUrl: value('previewUrl'),
         featured: editorForm.elements.namedItem('featured').checked
       };
     } else {
